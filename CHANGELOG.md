@@ -3,6 +3,12 @@
 Versionsnummer: `pyproject.toml` (Hauptversion.Funktion.Korrektur). Ablauf: `docs/DEPLOY.md`.
 „LiveKit-Version“ = ID aus `lk agent status` (für `lk agent rollback`).
 
+## Docs – 30.11.2026 (kein Versionsbump)
+- `docs/ARCHITEKTUR.md`: Pflichtfragen aus `govor.py` (Schlüssel, Beispiele, Constraints).
+- `docs/BETRIEB.md` / `docs/TESTEN.md`: GitHub-CI (Ruff automatisch, Simulationen nur manuell, `tag-version.yml` feuert nicht bei `~=`).
+- `docs/BACKLOG.md`: erledigte Punkte (Schema, SIP, Hörtest, ADR 0001) gegen den Code auf `main`.
+- ADR 0001 Status „Angenommen“ — `src/agent.py` nutzt LiveKit Inference, kein OpenAI-Plugin.
+
 ## Docs – 24.11.2026 (kein Versionsbump)
 - Neu: `docs/BETRIEB.md` (Setup, Umgebungsvariablen, Dispatch-Vertrag, AMD-STT, Fallstricke).
 - `docs/airtable.md`: Fragenkatalog an `PITANJA` in `src/lina/config.py` angeglichen (Personendaten werden gefragt; `status_boravka`/`radna_dozvola` aus).

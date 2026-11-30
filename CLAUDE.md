@@ -63,10 +63,10 @@ Zweistufiger Outbound-Prozess:
 - `src/lina/simulacija.py`: Szenarien-Daten und Endzustands-Prüfung
 
 ## Projektdokumente
-- `docs/ARCHITEKTUR.md`: Phasen, Tools, Schreibpfad, AMD, Dispatch
+- `docs/ARCHITEKTUR.md`: Phasen, Tools, Schreibpfad, AMD, Dispatch, `govor.py`
 - `docs/PROMPTS.md`: v2/v3, Wissen, Frontmatter-Fallstrick
-- `docs/BETRIEB.md`: Setup, Umgebungsvariablen, Dispatch-Vertrag, Fallstricke
-- `docs/TESTEN.md`: Tests, Debugger, Console, Simulationen
+- `docs/BETRIEB.md`: Setup, Umgebungsvariablen, Dispatch-Vertrag, CI, Fallstricke
+- `docs/TESTEN.md`: Tests, Debugger, Console, Simulationen, CI vs. lokal
 - `docs/DEPLOY.md`: Staging/Production, Secrets, Rollback
 - `docs/knowledge/znanje-lina.md` (v3) / `znanje-lina-v2.md` (v2): Wissen, das Lina sagen darf
 - `docs/knowledge/jobstep.md`: nur v3, nur auf Nachfrage · `job-angebot.md`: Entwurf, nicht geladen

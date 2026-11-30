@@ -4,7 +4,7 @@ title: Betrieb, Setup und Fallstricke
 
 # Betrieb, Setup und Fallstricke
 
-Stand: Code auf `main` (Commit `3555ea6`). Keine Secrets, keine Telefonnummern, keine echten Namen.
+Stand: Code auf `main` (Commit `3555ea6`). Doku ergänzt 30.11.2026. Keine Secrets, keine Telefonnummern, keine echten Namen.
 
 Schnellstart und Architektur: [`README.md`](../README.md), [`docs/ARCHITEKTUR.md`](ARCHITEKTUR.md).
 Staging/Production: [`docs/DEPLOY.md`](DEPLOY.md). SIP: [`docs/TELEFONIE.md`](TELEFONIE.md).
@@ -107,6 +107,20 @@ Details: [`docs/airtable.md`](airtable.md).
 | Langfuse-Trace unter `production` | `LINA_ENV` lokal nicht gesetzt | `LINA_ENV=lokal` in `.env.local` |
 | Pozivi-Okruženje `staging` in Production | `_okruzenje()` liest `LIVEKIT_DEPLOYMENT`, nicht `LIVEKIT_AGENT_DEPLOYMENT` | `LIVEKIT_DEPLOYMENT=production` oder `LINA_OKRUZENJE` |
 | `lk agent delete` ohne Flag | löscht das Original | nur mit `--deployment staging` |
+| Lina fragt unvermittelt nach Schule / Überlappung / Maschine | `govor.py` hängt eine Developer-Pflichtfrage in den Turn | einmalig pro Schlüssel; Tests in `tests/test_govor.py`. Siehe [`docs/ARCHITEKTUR.md`](ARCHITEKTUR.md) |
+| GitHub Action „Tag livekit-agents version“ erzeugt kein Tag | Workflow sucht `livekit-agents==…`, `pyproject.toml` pinnt `~=1.8` | Lina-Tags manuell laut [`docs/DEPLOY.md`](DEPLOY.md) |
+| PR nach `main` wird rot, `uv.lock` / `livekit.toml` „sollten nicht im Git sein“ | Starter-Workflow `template-check.yml` | Datei liegt nicht mehr auf diesem Docs-Branch; nach Merge von `main` entfernen, falls sie zurückkommt |
+
+## CI (GitHub Actions)
+
+| Workflow | Wann | Was |
+|---|---|---|
+| `ruff.yml` | Push und PR auf `main` | `uv run ruff check` und `ruff format --check` (Python 3.12) |
+| `simulations.yml` | nur manuell (`workflow_dispatch`) | Audio-Simulation von `scenarios.yaml` und `scenarios-guardrails.yaml`. Braucht Repo-Secrets `LIVEKIT_URL` / `API_KEY` / `API_SECRET`. Kostet Inferenz. |
+| `tag-version.yml` | Push auf `main`, wenn `pyproject.toml` sich ändert | Taggt nur bei Pin `livekit-agents==X.Y.Z`. Aktuell kein Treffer. |
+| `template-check.yml` | Starter-Rest | Verbietet `uv.lock` und `livekit.toml` im Git. Für dieses Repo falsch; auf diesem Branch gelöscht. |
+
+Lokal vor jedem Push: `uv run pytest -q && uv run ruff check src tests`.
 
 ## Was der Debugger schreibt
 

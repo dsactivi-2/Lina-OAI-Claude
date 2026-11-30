@@ -3,4 +3,4 @@ Eine Datei pro Entscheidung (`NNNN-titel.md`, Vorlage `0000-template.md`). Angen
 
 | Nr. | Titel | Status |
 |---|---|---|
-| 0001 | GPT-Live-Betrieb über LiveKit Inference | Vorschlag |
+| 0001 | GPT-Live-Betrieb über LiveKit Inference | Angenommen (Produktion 1.0.0) |

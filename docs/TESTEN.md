@@ -87,3 +87,15 @@ Simulationen nutzen **keinen** Airtable-Zugriff: Kandidaten kommen aus `userdata
 CI (`.github/workflows/simulations.yml`) startet nur manuell und nur die ersten zwei Dateien.
 
 Welche Datei zu v2/v3 gehört: `docs/PROMPTS.md`. Lokal `LINA_PROMPT` setzen, sonst gilt wie in der Cloud: Staging = v3, sonst v2.
+
+## 6. CI vs. lokal
+
+`ruff.yml` läuft bei jedem Push/PR auf `main` und prüft Lint plus Format. Simulationen **nicht** automatisch: GitHub → Actions → Simulations → Run workflow. Nur die ersten zwei YAML-Dateien, Audio-Modus, echte Minuten.
+
+`govor.py` (Pflichtfragen aus dem Gesagten) ist reiner Unit-Test, kein Debugger nötig:
+
+```bash
+uv run pytest tests/test_govor.py tests/test_lina3.py tests/test_v2_eingefroren.py -q
+```
+
+Nach Prompt- oder Knowledge-Änderung mindestens `test_lina3.py` und `test_v2_eingefroren.py`. Nach Gesprächslogik in `govor.py` zuerst die Govor-Tests, nicht den Debugger.

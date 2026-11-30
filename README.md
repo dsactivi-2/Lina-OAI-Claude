@@ -59,7 +59,7 @@ Details: [`docs/ARCHITEKTUR.md`](docs/ARCHITEKTUR.md). Prompt-Versionen und Wiss
 - SIP-Pfad LiveKit → FusionPBX → TG400: [`docs/TELEFONIE.md`](docs/TELEFONIE.md)
 - Coding-Agenten (Cursor/Claude): [`CLAUDE.md`](CLAUDE.md), LiveKit-Workflows in [`AGENTS.md`](AGENTS.md)
 
-Simulationen sind **audio-only** (GPT-Live) und kosten Inferenz. CI startet sie nur manuell (`.github/workflows/simulations.yml`).
+Simulationen sind **audio-only** (GPT-Live) und kosten Inferenz. CI startet sie nur manuell (`.github/workflows/simulations.yml`). Lint läuft bei Push/PR auf `main` (`.github/workflows/ruff.yml`).
 
 ## Doku-Index
 
@@ -71,6 +71,7 @@ Simulationen sind **audio-only** (GPT-Live) und kosten Inferenz. CI startet sie 
 | Voice-Prompt-Prinzipien | [`docs/voice-prompting.md`](docs/voice-prompting.md) |
 | Wissen, das Lina sagen darf | [`docs/knowledge/`](docs/knowledge/) |
 | Lina-3-Plan | [`docs/PLAN-lina-3.md`](docs/PLAN-lina-3.md) |
+| Offene vs. erledigte Punkte | [`docs/BACKLOG.md`](docs/BACKLOG.md) |
 | Versionshistorie | [`CHANGELOG.md`](CHANGELOG.md) |
 
 Keine Secrets, keine Telefonnummern, keine echten Kandidatennamen in Docs oder Logs — nur Record-IDs.

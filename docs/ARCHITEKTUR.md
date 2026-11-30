@@ -4,7 +4,7 @@ title: Architektur und öffentliche Schnittstellen
 
 # Architektur und öffentliche Schnittstellen
 
-Stand: Code auf `main` (Commit `3555ea6`, 16.11.2026). Lina entscheidet nichts über Eignung; der Code hält Zustand, Freigaben und Schreibzugriffe.
+Stand: Code auf `main` (Commit `3555ea6`). Doku ergänzt 30.11.2026. Lina entscheidet nichts über Eignung; der Code hält Zustand, Freigaben und Schreibzugriffe.
 
 ## Einstieg
 
@@ -110,6 +110,27 @@ Umgebung für Pozivi/`_okruzenje()`: `LIVEKIT_DEPLOYMENT` oder `LINA_OKRUZENJE`,
 | `mapa.py` | Nominatim (nur `countrycodes=ba`). `None` = Netz weg, nicht nachfragen. `False` = kein Treffer, einmal nachfragen |
 | `plausibilitaet.py` | L1–L10 |
 | `dialog.py` | Gespräch beider Seiten für Langfuse, Telefonnummern/Secrets maskiert |
+
+### `govor.py`: Pflichtfrage ohne Tool-Aufruf
+
+`PozdravAgent` und `LinaAgent` hängen in `on_user_turn_completed` über `_ubaci_obavezno` eine Developer-Nachricht in den Turn (`src/lina/agent_lina.py`). Das Modell muss die Frage als **nächsten Satz** stellen und warten. Es läuft **nicht** über `provjeri_podatke`.
+
+Reihenfolge in `obavezno_pitanje()` (`tests/test_govor.py`):
+
+| Schlüssel | Wann | Beispiel |
+|---|---|---|
+| `GOVOR:preklop` | Jahreszahlen im Gesagten überlappen eine schon bekannte Station (L1 oder Jahr in der Mitte) | „Radio sam od 2016 do 2018“ bei Job 2014–2020 |
+| `GOVOR:skola` | Vorherige oder aktuelle Äußerung enthält „skol“, die Antwort sieht nicht nach Schule aus | Lina: „U koju školu si išao?“ · Kandidat: „Ciganska mahala“ |
+| `GOVOR:tvrdnja` | Kandidat nennt Maschine/Bagger/LKW/Optik, und das Wort steht weder in `poznato_iskustvo` noch in den Stationen | „Radio sam na mašinama“ bei nur „Prodavac, JYSK“ |
+
+Constraints:
+
+- Jeder Schlüssel höchstens **einmal** pro Anruf (`stanje.pitani_nalazi`).
+- Kurze Antworten (`da`, `ne`, `aha`, `u redu`, …) lösen die Schulprüfung nicht aus.
+- Grenzjahr ohne Überlappung (Job bis 2020, nächster ab 2021) ist absichtlich kein Treffer.
+- Feste Jahreszahl im L1-Check: `date(2026, 11, 9)` in `pitanje_preklapanje` — nicht die Session-Uhr.
+
+Prompt-Änderung an der Gesprächsführung ändert diese Nachfragen nicht. Verhalten hier: zuerst `tests/test_govor.py`, dann `govor.py`.
 
 ## Dispatch / n8n
 
