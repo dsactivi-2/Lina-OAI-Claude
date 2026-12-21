@@ -19,13 +19,14 @@ Zweistufiger Outbound-Prozess:
 ## Architektur-Leitplanken
 - **Pre-Call-Fetch im Code, nicht im Modell:** Vor dem Gesprächsstart lädt der Entrypoint den Kandidaten-Datensatz aus Airtable und berechnet daraus `vorhanden` und `fehlt`. Nur diese Zusammenfassung geht an die Instruktionen, keine Rohdaten.
 - **Das Modell interpretiert, der Code entscheidet:** Zustand, Freigaben und Airtable-Schreibzugriffe liegen im Code bzw. in Tools.
-- **Zurückschreiben** nur über `sacuvaj()` (Tool `zavrsi_razgovor` oder Shutdown), nur Felder mit Inhalt, Ishod aus `stanje.py` (`zavrseno`, `djelimicno`, `povratni_poziv`, …).
+- **Zurückschreiben** nur über `sacuvaj()` (Tool `zavrsi_razgovor` oder Shutdown), nur Felder mit Inhalt, Ishod aus `stanje.py` (`zavrseno`, `djelimicno`, `povratni_poziv`, …). Nach `zavrsi_razgovor` legt `zakazi_prekid` nach 14 s auf.
 - **Drei Gesprächsphasen:** Pozdrav → Prikupljanje → Kraj. Tools nur in der Phase. GPT-Live startet pro klassischem Handoff eine neue Modell-Session; `chat_ctx` ohne alte Instruktionen mitgeben. In **v3** ist Kraj kein Handoff, sondern `append_instructions` + `update_tools` (siehe `docs/PROMPTS.md`).
 - **Wissen** liegt in `docs/knowledge/` und wird von dort in die Instruktionen geladen, nicht im Code dupliziert. v2 liest nur `znanje-lina-v2.md`, v3 `znanje-lina.md` + `jobstep.md`. `job-angebot.md` wird nicht geladen. YAML-Frontmatter dieser Dateien landet auf `main` derzeit mit im Prompt.
 
 ## Datum und Zeit
 - Zeitzone **`Europe/Sarajevo`** (MEZ/MESZ, Sommerzeit automatisch). **Nie fest „UTC+1“ setzen.**
 - Der Entrypoint gibt beim Start das aktuelle Datum, den Wochentag und die Uhrzeit in `Europe/Sarajevo` an die Instruktionen. Zusätzlich gibt es das Tool `trenutno_vrijeme` für lange Gespräche, Rückrufe und relative Angaben wie „sutra“ oder „za dvije sedmice“.
+- `zeit.sada()` liest optional `LINA_NOW` (ISO). Simulationen pinnen meist `userdata.sada` → `Stanje.fiksno_vrijeme`. Das Alter im Prompt (`kontekst.za_instrukcije`) nutzt `date.today()` auf dem Host, nicht diese Uhr.
 - Rückruftermine immer als absolutes Datum mit Uhrzeit speichern und dem Kandidaten auf Bosnisch bestätigen.
 
 ## Datenerfassung

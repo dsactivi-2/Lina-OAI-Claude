@@ -58,14 +58,19 @@ Secrets ändern: `lk agent update-secrets --secrets-file .env.cloud` (Befehl vor
 - **Langfuse:** Traces unter dem Raumnamen (`langfuse.session.id`).
 
 ## Ablauf bei jeder Änderung (production = Original, staging = Tester)
-1. **Ändern auf `dev`**: `git switch dev`, Tests: `uv run pytest -q && uv run ruff check src tests`.
+
+Es gibt **kein** `origin/dev`. Aktuelle Branches: `main` (Code), Feature-Zweige (`test/…`),
+plus der offene Docs-Zweig `docs/betrieb-runbook-pitanja`.
+
+1. **Ändern auf einem Feature-Branch** (oder direkt auf `main`, wenn so vereinbart). Tests:
+   `uv run pytest -q && uv run ruff check src tests`.
 2. **Version hochzählen** in `pyproject.toml` UND `uv lock` ausführen (sonst bricht der Cloud-Build
    wegen `uv sync --locked` ab), Eintrag in `CHANGELOG.md`, committen, `git push`.
 3. **Auf den Tester**: `lk agent deploy --deployment staging`. Prüfen: Testanruf mit
-   `--deployment staging`, Simulation, Langfuse (Environment `staging`, Release = Version).
+   `--agent-deployment staging`, Simulation, Langfuse (Environment `staging`, Release = Version).
 4. **Freigabe nur nach „bestätige“**:
    ```bash
-   git switch main && git merge dev && git push
+   git switch main && git merge <feature-branch> && git push
    git tag -a vX.Y.Z -m "…" && git push origin vX.Y.Z
    lk agent promote --deployment staging
    ```

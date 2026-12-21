@@ -4,7 +4,7 @@ title: Architektur und öffentliche Schnittstellen
 
 # Architektur und öffentliche Schnittstellen
 
-Stand: Code auf `main` (Commit `3555ea6`). Doku ergänzt 30.11.2026. Lina entscheidet nichts über Eignung; der Code hält Zustand, Freigaben und Schreibzugriffe.
+Stand: Code auf `main` (Commit `3555ea6`). Doku ergänzt 21.12.2026. Lina entscheidet nichts über Eignung; der Code hält Zustand, Freigaben und Schreibzugriffe.
 
 ## Einstieg
 
@@ -14,8 +14,8 @@ Stand: Code auf `main` (Commit `3555ea6`). Doku ergänzt 30.11.2026. Lina entsch
 2. Langfuse optional (`src/lina/telemetrie.py`), Metadaten `lina.record_id` und `lina.prompt_verzija`.
 3. Pre-Call-Fetch **vor** `session.start`. Fehler → `shutdown`, kein Gespräch.
 4. `izracunaj()` in `src/lina/kontekst.py` baut die Zusammenfassung `vorhanden` / `nedostaje` (inkl. nicht verworfener `Dopune`).
-5. GPT-Live (`openai/gpt-live-1`) + Silero-VAD + ai-coustics Rauschunterdrückung.
-6. Start mit `PozdravAgent`. Nach dem Connect: AMD, außer in Simulationen.
+5. GPT-Live (`openai/gpt-live-1`) + Silero-VAD + ai-coustics `EnhancerModel.QUAIL_VF_S`.
+6. Start mit `PozdravAgent` plus `EndCallTool(end_instructions=None, ignore_on_enter=True)`. Nach dem Connect: AMD, außer in Simulationen.
 
 Ohne `record_id` loggt der Entrypoint den Fehler und startet die Session nicht.
 
@@ -34,7 +34,7 @@ Handoff Lina → Kraj hängt von der Prompt-Version ab (`src/lina/agent_lina.py`
 - **v2:** echter Handoff auf `KrajAgent` (wie Produktion).
 - **v3:** Session bleibt offen. `append_instructions` (Kraj-Regeln, ≤ 500 Tokens) + `update_tools` (Daten-Tools weg, `zavrsi_razgovor` und `end_call` bleiben). Grund: Hörtest 11.11.2026, 13 s Stille bei neuem Handoff.
 
-40 s nach `predji_na_kraj` (v3) legt der Code auf, falls `zavrsi_razgovor` nicht kam. Gespeichert wird dann über den Shutdown-Callback mit `ishod_bez_kraja()`.
+Nach erfolgreichem `zavrsi_razgovor` legt `zakazi_prekid()` die Leitung nach **14 s** auf (`agent_lina.py`, Default), falls das Modell `end_call` vergisst. 40 s nach `predji_na_kraj` (v3) legt der Code zusätzlich auf, falls `zavrsi_razgovor` nicht kam. Gespeichert wird dann über den Shutdown-Callback mit `ishod_bez_kraja()`.
 
 ## Öffentliche Tools (`LinaAgent`)
 
@@ -71,7 +71,7 @@ Nach `ctx.connect()`, nicht in Simulationen (`src/agent.py`).
 | Tabelle | Wann | Inhalt |
 |---|---|---|
 | `Pozivi Lina` (`tblXnTENm7kts7wwT`) | immer | Oznaka, Datum, Sažetak, Ishod, Okruženje, Link auf Kandidat |
-| `Dopune` | nur wenn Angaben erfasst wurden | Status pregleda = Novo, Opis, Feldwerte |
+| `Dopune` | sobald `_ima_podatke()` wahr ist (Angaben **oder** Stationen/Schulen **oder** Notizen **oder nur Rückruf**) | Status pregleda = Novo, Opis, `_DOPUNE_ZIEL`-Felder |
 | `Radno iskustvo` / `Obrazovanje` | neue Stationen/Schulen | neue Datensätze, nie Patch auf bestehende |
 | `Termini i zadaci` | Rückruf vereinbart | Status Todo |
 | `Prijave (test)` | einmal, optional | nur `Status kandidata` |
@@ -107,7 +107,7 @@ Umgebung für Pozivi/`_okruzenje()`: `LIVEKIT_DEPLOYMENT` oder `LINA_OKRUZENJE`,
 |---|---|
 | `govor.py` | Pflichtnachfragen aus dem Gesagten (Schule, Jahres-Überlappung, Behauptung ohne Station in der Bewerbung), ohne auf ein Tool zu warten |
 | `jezik.py` | v3: kroatische/ekavische Wörter und DE/EN-Floskeln in Linas Text → `append_instructions`, max. 2 Hinweise pro Anruf |
-| `mapa.py` | Nominatim (nur `countrycodes=ba`). `None` = Netz weg, nicht nachfragen. `False` = kein Treffer, einmal nachfragen |
+| `mapa.py` | Nominatim `countrycodes=ba`, Timeout 4 s, UA `JobStep-Lina/1.0 (plausibilnost adrese)`, In-Memory-Cache. `None` = Netz weg, nicht nachfragen. `False` = kein Treffer, einmal nachfragen. Offensichtlich fake (`test`, `asdf`, `qwerty`, …) → nachfragen. Nur Straße ohne Stadt nach dem Komma zählt als ok |
 | `plausibilitaet.py` | L1–L10 |
 | `dialog.py` | Gespräch beider Seiten für Langfuse, Telefonnummern/Secrets maskiert |
 
@@ -131,6 +131,8 @@ Constraints:
 - Feste Jahreszahl im L1-Check: `date(2026, 11, 9)` in `pitanje_preklapanje` — nicht die Session-Uhr.
 
 Prompt-Änderung an der Gesprächsführung ändert diese Nachfragen nicht. Verhalten hier: zuerst `tests/test_govor.py`, dann `govor.py`.
+
+Das Alter im Prompt (`kontekst.za_instrukcije`) nutzt `date.today()` auf dem Host, nicht `Europe/Sarajevo` / `Stanje.sada()`. `trenutno_vrijeme` und Rückrufe laufen über `zeit.sada()` (`LINA_NOW` oder echte Uhr). Simulationen pinnen meist `userdata.sada` → `Stanje.fiksno_vrijeme`, nicht die Env.
 
 ## Dispatch / n8n
 

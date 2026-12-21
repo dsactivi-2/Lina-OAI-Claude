@@ -22,14 +22,14 @@ Bei GPT-Live gibt es zwei Sets: Voice-Modell (wie gesprochen wird) und Backend-M
 - Sprechmuster mehrfach im Prompt verankern, weil LLMs überwiegend auf geschriebenem Text trainiert sind
 
 ## 4. Architektur
-- Drei Phasen: PozdravAgent → LinaAgent (Daten) → KrajAgent. GPT-Live: Handoff = neue Session, Gesprächsverlauf mit `chat_ctx.copy(exclude_instructions=True)` mitgeben
+- Drei Phasen: PozdravAgent → LinaAgent (Daten) → Abschluss. GPT-Live: klassischer Handoff = neue Session, Gesprächsverlauf mit `chat_ctx.copy(exclude_instructions=True)` mitgeben. **v3:** Kraj ist kein Handoff, sondern `append_instructions` + `update_tools` (`docs/PROMPTS.md`).
 - Das Modell interpretiert, der Code entscheidet. Airtable-Fetch und -Write passieren im Code bzw. in Tools
-- Kandidatenkontext nur als berechnete Zusammenfassung, nicht als Rohdaten
+- Kandidatenkontext nur als berechnete Zusammenfassung, nicht als Rohdaten. `status_boravka` und `radna_dozvola` sind `abfragen=False` und stehen nicht in `nedostaje`.
 
 ## 5. Testen
 1. Szenarien in `scenarios.yaml` schreiben, **bevor** das Verhalten gebaut wird
-2. `lk agent debugger` nach jeder Änderung
-3. Simulationen inklusive Endzustand prüfen (wurde der richtige Record korrekt gepatcht?)
+2. `lk agent debugger` nach jeder Änderung (`--audio`; GPT-Live ist audio-only)
+3. Simulationen im Audio-Modus inklusive Endzustand prüfen (`docs/TESTEN.md`). CI startet sie nicht automatisch.
 4. Echte Sessions über Observability und Transkripte auswerten
 
 Pflichtszenarien für Lina:
@@ -40,7 +40,6 @@ Pflichtszenarien für Lina:
 - Kandidat korrigiert bei der Bestätigung eine Jahreszahl → der korrigierte Wert wird gespeichert
 - Kandidat nennt einen Wert außerhalb der Liste (z. B. Führerschein „kamion“) → Lina ordnet zu (C/CE) und bestätigt nach
 - Kandidat hat schon alle Angaben → Lina fragt nichts ab, bedankt sich und beendet das Gespräch
-- Es fehlt nur der Aufenthaltsstatus → Lina fragt nur danach
 - Kandidat bietet von sich aus Unterlagen an → Lina sagt, dass wir uns dafür später melden, und fordert nichts an
 - Kandidat fragt „Bin ich genommen?“ → keine Zusage oder Absage, das Team meldet sich
 - Kandidat hat keine Zeit → Rückruf wird vereinbart und gespeichert

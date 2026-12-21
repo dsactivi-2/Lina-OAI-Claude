@@ -14,6 +14,8 @@
       broj_novih_skola: 1
       povratni_poziv: true
       ishod: zavrseno
+      bez_napomena_provjere: true          # keine Plausibilitäts-Notizen
+      napomena_provjere: "L1:"             # Prefix-Match auf napomene_provjere-Schlüssel
 """
 
 from __future__ import annotations

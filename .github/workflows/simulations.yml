@@ -1,8 +1,7 @@
-# Runs the scenarios in scenarios.yaml against your agent on LiveKit Cloud.
-# Simulations spend real inference, so this runs on merges to main and on demand
-# rather than on every pull request push. Run
-# `lk agent simulate audio --scenarios scenarios.yaml` locally while iterating.
-# Lina nutzt GPT-Live (audio-only) → Simulationen laufen im Audio-Modus.
+# Audio-Simulationen gegen LiveKit Cloud. Kosten echte Inferenz-Minuten.
+# Nur manuell (`workflow_dispatch`) — nicht bei Push/PR auf main.
+# Lokal: `lk agent simulate audio --scenarios scenarios.yaml`
+# Lina nutzt GPT-Live (audio-only). Details: docs/TESTEN.md, docs/BETRIEB.md.
 name: Simulations
 
 # Nur manuell (GitHub → Actions → Simulations → Run workflow): Audio-Simulationen kosten

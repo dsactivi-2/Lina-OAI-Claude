@@ -4,7 +4,7 @@ title: "Airtable: Schema, Pflichtunterlagen, Pre-Call-Fetch"
 
 # Airtable: Schema, Pflichtunterlagen, Pre-Call-Fetch
 
-Stand Schema: 05.11.2026 (Connector, nur Struktur). Schreibpfad, Status und Fragenkatalog `PITANJA`: Code 16.11.2026, siehe `docs/ARCHITEKTUR.md` und `src/lina/config.py`.
+Stand Schema: 05.11.2026 (Connector, nur Struktur). Schreibpfad, Status und Fragenkatalog `PITANJA`: Code `3555ea6` / 21.12.2026, siehe `docs/ARCHITEKTUR.md` und `src/lina/config.py`.
 **[Startwert]** = meine Annahme für den ersten Entwurf, von Denis noch zu bestätigen bzw. anzupassen.
 
 ## Base
@@ -102,35 +102,40 @@ Geprüft am 05.11.2026: Keiner der Namen existiert in der Zieltabelle. Bestehend
 
 Lina schreibt Personendaten **nicht** als neue Zeile in `Prijave (test)`. **Personendaten** gehen nach `Dopune` (Prüfung durchs Team), **Erfahrung und Ausbildung** als neue Datensätze in `Radno iskustvo` bzw. `Obrazovanje`. **Gesprächsprotokoll** nach `Pozivi Lina`. Der einzige Patch auf `Prijave (test)` ist `Status kandidata` (einmal, siehe oben).
 
-1. **Neuer Datensatz in `Dopune`** (`tblzvtVFXZHFgk8mq`):
+1. **Neuer Datensatz in `Dopune`** (`tblzvtVFXZHFgk8mq`), sobald `_ima_podatke()` wahr ist — also bei erfassten Angaben **oder** neuen Stationen/Schulen **oder** Plausibilitäts-Notizen **oder nur einem Rückruf** (`src/lina/airtable.py`):
    - `Kandidat` (`fldDZ1Ik9Xq7vm0f3`) → Link auf genau den geladenen Record
-   - `Šifra kandidata` (`fldmOjzIemaOoizeT`)
+   - `Šifra kandidata` (`fldmOjzIemaOoizeT`), wenn bekannt
    - `Status pregleda` (`fldLmjPcpFyO6O1Ro`) = **Novo**
-   - am Telefon erhobene Angaben in die gleichnamigen `Dopune`-Felder, z. B. `Status boravka` (`fldxKNjPUZnC5uUyO`), `Radna dozvola` (`fldhrlSRrRjSKmKwV`), `Vozačka dozvola` (`fldoeHwM4FaEwjvzQ`), `Tačan naziv škole, grad, država` (`fld6GOMBwJf0CZlK7`), `Tačan naziv struke` (`fld6WimSC758MC85L`), `Da li je diploma dostupna?` (`fldpiOA7rUjsNE2St`), `Radno iskustvo 1 – …`
-   - Gesprächsergebnis und Zusammenfassung in `Opis iskustva ili obrazovanja` (`fldejrE05pgkiVOY1`). [Startwert: Ein eigenes Feld „Ergebnis Lina-Anruf“ wäre sauberer und ist anzulegen]
-2. **Bei Rückrufwunsch:** neuer Datensatz in `Termini i zadaci` (`tblMTxAh92crqggAY`): `Name`, `Datum i vrijeme termina`, `Kandidat` (Link), `Status` = Todo
+   - nur Keys aus `_DOPUNE_ZIEL`, die im Gespräch in `stanje.podaci` stehen: `status_boravka`, `radna_dozvola`, `vozacka`, `drzavljanstvo`, `datum_rodjenja`, `mjesto_rodjenja`, `adresa`, `bracno_stanje`, `email`, `vjestine`
+   - **nicht** geschrieben (alte Entwurfsannahme): `Tačan naziv struke`, `Da li je diploma dostupna?`, Schulname in Dopune, flache `Radno iskustvo 1 – …`. Schulen und Jobs gehen als **neue** Zeilen in `Obrazovanje` / `Radno iskustvo`.
+   - Gesprächsergebnis, Zusammenfassung, Sprach-Niveaus, Kinder und `ISPRAVKA:`/`Provjera` in `Opis iskustva ili obrazovanja` (`fldejrE05pgkiVOY1`).
+2. **Bei Rückrufwunsch:** neuer Datensatz in `Termini i zadaci` (`tblMTxAh92crqggAY`): `Name`, `Datum i vrijeme termina`, `Kandidat` (Link), `Status` = Todo. Der Rückruf allein erzeugt zusätzlich die Dopune-Zeile oben.
 3. **Immer** neuer Datensatz in `Pozivi Lina` (`tblXnTENm7kts7wwT`): Oznaka, Datum, Sažetak, Ishod, Okruženje, Link auf den Kandidaten; optional Transkript-URL.
 
 Ishod in `Pozivi Lina` (Code `src/lina/stanje.py`): `zavrseno` · `djelimicno` · `povratni_poziv` · `nije_zainteresiran` · `ne_zovite_vise` · `pogresna_osoba` · `prekinuto`.
 Ohne `zavrsi_razgovor` gilt `ishod_bez_kraja()`: Rückruf oder schon erfasste Angaben sind kein Abbruch.
 
-## Umsetzung (Stand Code 16.11.2026)
+## Umsetzung (Stand Code `3555ea6`)
 - Werte ohne eigenes Airtable-Feld (Deutsch- und Englisch-Niveau, Kinder, Smjer/Stepen der Schule, Erklärungen zu Logikprüfungen, Gesprächsergebnis, Zusammenfassung) stehen bis zum Anlegen der neuen Spalten als Notiz in `Dopune` → `Opis iskustva ili obrazovanja`.
-- Gespräche ohne erfasste Angabe erzeugen keinen Dopune-Eintrag, aber immer eine Zeile in `Pozivi Lina`.
+- `Pozivi Lina` entsteht immer. Dopune entsteht, sobald `_ima_podatke()` wahr ist — nicht nur bei Personendaten, sondern auch bei Rückruf oder Notizen allein.
+- HTTP: Timeout 8 s, bei 429 vier Versuche mit `1.5 * (Versuch+1)` s Pause, verknüpfte Records in Batches von 40, POST-Creates in Batches von 10. Fehlerlogs enthalten nur Airtable-`type`, keine Feldwerte (`AirtableStore._req`).
 - Jede Tabelle wird pro Gespräch höchstens einmal geschrieben. Bei einem Fehler holt das Sitzungsende nur fehlende Tabellen nach.
 - Optional: Transkript nach R2, URL in `Pozivi Lina` → Link. Secrets fehlen → Zeile bleibt, kein Upload (`src/lina/r2.py`).
 
 ## Pre-Call-Fetch-Vertrag
 1. Der Trigger (manuell oder n8n) übergibt pro Kandidat `record_id` als Dispatch-Metadaten.
-2. Der Entrypoint lädt den Record **vor** `session.start` (Timeout, Fehler → kein Gespräch).
-3. Der Code berechnet daraus:
+2. Der Entrypoint lädt den Record **vor** `session.start` (Timeout 8 s, Fehler → kein Gespräch).
+3. `Kontekst.za_instrukcije()` (`src/lina/kontekst.py`) baut den Prompt-Block. Es gibt **keine** Keys `nedostaje_podaci` / `nedostaje_dokumenti`. Unterlagen stehen nicht im Prompt; der Status-Code liest sie erst nach dem Gespräch.
    ```text
-   ime: <Ime>
-   nedostaje_podaci: [status_boravka, radna_dozvola, ...]   # Anruf 1
-   nedostaje_dokumenti: [...]                              # erst Anruf 2
+   Ime kandidata: <Ime>
+   Podaci koji NEDOSTAJU (pitaj samo ovo, ovim redom):
+   - <PITANJA-Label, nur Keys mit abfragen=True und leerem Feld>
    ```
-4. Nur diese Zusammenfassung geht in die Instruktionen.
+   `status_boravka` und `radna_dozvola` sind `abfragen=False` und erscheinen deshalb **nicht** in `nedostaje`. Zusätzlich, wenn vorhanden: bekannte Stationen/Schulen (nur Kurzzeilen), in v3 Feld**namen** unter „Već imamo iz prijave“, Alters-Hinweis wenn `date.today()` ≥ Grenze (45 in v3, 60 in v2). Das Alter nutzt das Host-Datum, nicht `Europe/Sarajevo`.
+4. Nur dieser Text geht in die Instruktionen, keine Rohdaten.
 5. Nach dem Gespräch: neue Zeilen in `Dopune` / `Radno iskustvo` / `Obrazovanje` / `Termini` / `Pozivi Lina`. Auf `Prijave (test)` nur der eine Status-Patch.
+
+**Status-Option:** Der Code schreibt `"NE JAVLJA SE"` (`status_odluka.py`). In `docs/PLAN-lina-3.md` L10 steht die Airtable-Option als `"NE JAVLJAJU SE"`. Wenn die Live-Option so heißt, scheitert der Patch ohne typecast. Vor dem nächsten produktiven No-Answer-Lauf gegen das echte Select prüfen.
 
 ## Offen
 - Alle [Startwert]-Punkte bestätigen

@@ -22,14 +22,22 @@ Das Backend-Modell ruft das Tool `provjeri_podatke` auf, sobald Stationen bzw. A
 | L10 | Schulende vor Schulbeginn oder Schule vor dem 6. Lebensjahr | – | nachfragen |
 
 ## Grundlage für die Prüfung
-- **Heute:** aktuelles Datum in `Europe/Sarajevo` (siehe CLAUDE.md, Datum und Zeit)
+- **Heute im Tool:** `stanje.sada().date()` (`Europe/Sarajevo`, oder `userdata.sada` / `LINA_NOW`).
+- **Ausnahme `govor.py`:** der L1-Check in `pitanje_preklapanje` nutzt fest `date(2026, 11, 9)`, nicht die Session-Uhr.
 - **Geburtsdatum:** aus `Datum rođenja`. Fehlt es, entfallen L4, L6, L9 und L10.
 - Unscharfe Angaben („oko 2015“, „ljeto 2018“) werden auf das Jahr bzw. den Monat normalisiert und mit `approx=true` geprüft.
+- Toleranzen (`src/lina/plausibilitaet.py`): L1-Überlappung 31 Tage genau, 366 Tage wenn `approx`; L8-Lücke > 365 Tage (+366 wenn `approx`).
 
-## Ausgabe des Tools (Beispiel)
-```json
-{"auffaelligkeiten":[{"regel":"L1","text":"Firma A 2010–2015 i Firma B 2013–2017 se preklapaju","stationen":[1,2]}]}
+## Ausgabe des Tools
+
+`provjeri()` liefert `list[Nalaz(pravilo, kljuc, tekst)]`. Das Tool `provjeri_podatke` gibt Bosnisch zurück, kein JSON:
+
+```text
+Pitaj jednom, ljubazno, redom:
+[L1:r1-r2] Posao 'Firma A' i posao 'Firma B' se preklapaju.
 ```
+
+Ohne neue Auffälligkeiten: `Sve je logično. Nastavi.` Jeder `kljuc` höchstens einmal (`stanje.pitani_nalazi`).
 
 ## Tests (Pflichtszenarien)
 - Überschneidung → Lina fragt genau einmal, Kandidat sagt „ja, parallel“ → wird übernommen, Hinweis gespeichert

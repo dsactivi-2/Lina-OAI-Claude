@@ -20,9 +20,11 @@ Freitext bleibt nur, wo eine Liste nicht sinnvoll ist: Firmenname, Position, Sch
 | Broj djece (neu) | ganze Zahl ≥ 1 (nur wenn Djeca = Da) |
 | Dob djece (neu) | Zahlen kommagetrennt, z. B. `4, 9` |
 | Njemački – nivo / Engleski – nivo (neu) | `Nema` · `Osnove (A1–A2)` · `Srednje (B1–B2)` · `Napredno (C1–C2)` |
-| Da li je diploma dostupna? | `Da` · `Ne` |
 | Stepen obrazovanja (neu, Obrazovanje) | `Osnovna škola` · `Srednja – 3 godine (KV)` · `Srednja – 4 godine` · `Viša/Fakultet` · `Kurs/obuka` |
-| Država (Radno iskustvo) | Liste wie Državljanstvo plus `Njemačka, Austrija, Švicarska` · sonst `Drugo – <država>` |
 | Aktuelno (Radno iskustvo) | Checkbox |
 
-Datumsangaben: `Od`/`Do` als Datum. Ist nur das Jahr bekannt, gilt der 01.01. bzw. 31.12. des Jahres, mit dem Vermerk `approx` in `Napomena provjere`.
+`Da li je diploma dostupna?` ist **kein** `sacuvaj_podatak`-Feld. Unterlagen liest nur `status_odluka.dokumenti()` nach dem Gespräch.
+
+`dodaj_radno_mjesto.drzava` ist Freitext (kein `werte`-Validator). Land landet 1:1 in `Radno iskustvo` → `Država`.
+
+Datumsangaben: `Od`/`Do` als Datum. Ist nur das Jahr bekannt, gilt der 01.01. bzw. 31.12. des Jahres, `approx=true`. Der Vermerk „Datum približan …“ geht nach `Radno iskustvo` → `Opis` (`RI.OPIS`), nicht in ein Feld `Napomena provjere`.

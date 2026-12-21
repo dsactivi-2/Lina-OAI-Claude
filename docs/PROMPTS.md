@@ -4,7 +4,7 @@ title: Prompt-Versionen und Wissensdateien
 
 # Prompt-Versionen und Wissensdateien
 
-Stand: Code auf `main`. Umschalten in `src/lina/verzija.py`. Beide Prompt-Sätze leben parallel: `prompts_v2.py` (eingefroren) und `prompts.py` (v3).
+Stand: Code auf `main` (`3555ea6`). Umschalten in `src/lina/verzija.py`. Beide Prompt-Sätze leben parallel: `prompts_v2.py` (eingefroren) und `prompts.py` (v3).
 
 ## Welche Version läuft?
 
@@ -40,6 +40,10 @@ Pfad: `docs/knowledge/`. Der Prompt lädt den Dateiinhalt in **alle** Voice- und
 | `job-angebot.md` | nein | nein | Entwurf, wird **nicht** geladen |
 
 `job-angebot.md` ist nur Doku. Lina sagt im Anruf nichts daraus.
+
+v3 `voice_kraj` injiziert `{znanje}` (Stand `prompts.py` `VOICE_KRAJ`). Nur v2-Kraj lädt kein Wissen. Der Plan-Punkt L6 in `docs/PLAN-lina-3.md` („voice_kraj ohne Wissen“) gilt für v3 nicht mehr.
+
+`jezik.py` (nur v3, max. `MAX_ISPRAVKI=2`): Wortliste `_PRAVILA` — u. a. tisuća→hiljada, tjedan→sedmica, kroatische Monate→januar…decembar, ekavica, ok/super/danke/bitte/sorry. Nicht im Prompt duplizieren; Quelle ist der Code.
 
 ## Fallstrick: YAML-Frontmatter im Anruf
 

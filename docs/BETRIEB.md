@@ -4,7 +4,7 @@ title: Betrieb, Setup und Fallstricke
 
 # Betrieb, Setup und Fallstricke
 
-Stand: Code auf `main` (Commit `3555ea6`). Doku ergänzt 30.11.2026. Keine Secrets, keine Telefonnummern, keine echten Namen.
+Stand: Code auf `main` (Commit `3555ea6`). Doku ergänzt 21.12.2026. Keine Secrets, keine Telefonnummern, keine echten Namen.
 
 Schnellstart und Architektur: [`README.md`](../README.md), [`docs/ARCHITEKTUR.md`](ARCHITEKTUR.md).
 Staging/Production: [`docs/DEPLOY.md`](DEPLOY.md). SIP: [`docs/TELEFONIE.md`](TELEFONIE.md).
@@ -36,7 +36,7 @@ Vier ähnlich benannte Variablen steuern **verschiedene** Dinge. Verwechslung is
 | `LIVEKIT_AGENT_DEPLOYMENT` | Prompt-Wahl: Wert `staging` → v3, sonst v2 (`src/lina/verzija.py`) | LiveKit Cloud am Job |
 | `LIVEKIT_DEPLOYMENT` / `LINA_OKRUZENJE` | `Pozivi Lina` → Okruženje und R2-Pfad-Prefix (`src/lina/airtable.py` `_okruzenje()`). Unbekannt oder leer → `staging` | optional; nicht dasselbe wie oben |
 | `LINA_ENV` | Langfuse-Environment (`src/lina/telemetrie.py`). Sonst `LIVEKIT_AGENT_DEPLOYMENT`, sonst `production` | lokal setzen, sonst Tests als `production` |
-| `LINA_PROMPT` | Erzwingt v2/v3 | **nur** `.env.local`. Nie als Cloud-Secret: Secrets gelten für alle Deployments |
+| `LINA_PROMPT` | Erzwingt v2/v3 | **nur** `.env.local`. Nie als Cloud-Secret: Secrets gelten für alle Deployments. In `.env.example` steht `v2` — diese Zeile nicht in Cloud-Secrets kopieren |
 
 Weitere:
 
@@ -50,6 +50,7 @@ Weitere:
 | `LINA_BACKEND_MAX_TOKENS` | nur opt-in; zu klein bricht Tool-Aufrufe ab; keine Zahl → ignoriert |
 | `LANGFUSE_INHALTE` | `1` = Gesprächsinhalte (Personendaten). `0` = nur Metadaten |
 | `R2_*` | alle fünf oder keine; sonst bleibt die Pozivi-Zeile ohne Transkript-URL |
+| `LINA_NOW` | ISO-Uhr für `zeit.sada()`, z. B. `2026-11-05T10:00`. Naive Zeit → `Europe/Sarajevo`. Nur lokal/Tests; Simulationen setzen meist `userdata.sada` |
 
 ## Dispatch-Vertrag
 

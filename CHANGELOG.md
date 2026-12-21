@@ -3,6 +3,13 @@
 Versionsnummer: `pyproject.toml` (Hauptversion.Funktion.Korrektur). Ablauf: `docs/DEPLOY.md`.
 „LiveKit-Version“ = ID aus `lk agent status` (für `lk agent rollback`).
 
+## Docs – 21.12.2026 (kein Versionsbump)
+- `docs/airtable.md`: Pre-Call-Block = `za_instrukcije()` (kein `nedostaje_dokumenti`); Dopune-Felder aus `_DOPUNE_ZIEL`; Rückruf allein erzeugt Dopune; HTTP-Limits; Status-Option `NE JAVLJA SE`.
+- `docs/ARCHITEKTUR.md`: 14 s Auflegen nach `zavrsi_razgovor`, `QUAIL_VF_S`, Nominatim-Timeout, `date.today()` beim Alter.
+- `docs/BETRIEB.md` / `.env.example`: `LINA_NOW`. `docs/TESTEN.md`: Langfuse-Redaction, `expected_state`-Keys, stale `scenarios.yaml`.
+- `docs/DEPLOY.md`: kein `origin/dev`. `AGENTS.md`: Audio-Simulationen, CI nur manuell.
+- `docs/feldwerte.md` / `docs/plausibilitaet.md` / `docs/voice-prompting.md` an den Code angeglichen.
+
 ## Docs – 30.11.2026 (kein Versionsbump)
 - `docs/ARCHITEKTUR.md`: Pflichtfragen aus `govor.py` (Schlüssel, Beispiele, Constraints).
 - `docs/BETRIEB.md` / `docs/TESTEN.md`: GitHub-CI (Ruff automatisch, Simulationen nur manuell, `tag-version.yml` feuert nicht bei `~=`).

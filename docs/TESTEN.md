@@ -67,6 +67,8 @@ Was Langfuse bekommt (`src/lina/dialog.py`):
   `role` user/assistant, Text, Zeit, unterbrochen) + Ergebnis (`ishod`, `sazetak`).
   Auch als `langfuse.trace.output` für ältere Trace-Evaluatoren.
 - Telefonnummern (Ziffern) und Secrets sind maskiert. Gesprochene Zahlwörter nicht.
+- `LANGFUSE_INHALTE=1` allein reicht nicht: Wenn LiveKit `redaction_enabled(attributes)` wahr
+  ist (oder die API fehlt), schreibt der Prozessor **keine** Inhalte (`_on_end` kehrt sofort um).
 
 Prüfen nach einem Testanruf: Langfuse → Traces → Environment filtern → Trace öffnen →
 `agent_session` Output (ganzer Dialog) und einzelne `agent_turn` (Input/Output).
@@ -84,7 +86,16 @@ lk agent simulate list
 ```
 Simulationen nutzen **keinen** Airtable-Zugriff: Kandidaten kommen aus `userdata`
 (`src/lina/simulacija.py`), der Endzustand wird in `on_simulation_end` geprüft.
+`expected_state`-Keys in `razlike()`: `sacuvano`, `nije_sacuvano`, `broj_novih_radnih_mjesta`,
+`broj_novih_skola`, `povratni_poziv`, `ishod`, plus `bez_napomena_provjere` (keine
+Plausibilitäts-Notizen) und `napomena_provjere` (Prefix-Match auf den Schlüssel).
+
 CI (`.github/workflows/simulations.yml`) startet nur manuell und nur die ersten zwei Dateien.
+
+**Stale:** Das erste Szenario in `scenarios.yaml` („Fragt nur, was fehlt“) erwartet noch
+`status_boravka` in `sacuvano` und dass Lina den Aufenthaltsstatus fragt. `PITANJA` hat
+`status_boravka` auf `abfragen=False` — der Code stellt die Frage nicht. YAML nicht anfassen,
+bis jemand die Szenarien bewusst neu justiert; bis dahin diesen Fall nicht als Regression werten.
 
 Welche Datei zu v2/v3 gehört: `docs/PROMPTS.md`. Lokal `LINA_PROMPT` setzen, sonst gilt wie in der Cloud: Staging = v3, sonst v2.
 

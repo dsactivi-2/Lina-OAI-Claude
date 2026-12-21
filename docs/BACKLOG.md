@@ -19,6 +19,8 @@ title: Backlog – Lina Outbound
 - [ ] **Anrufzeiten** und Wiederholversuche
 - [ ] **YAML-Frontmatter** aus Knowledge-Dateien vor dem Prompt strippen (Branch `test/znanje-frontmatter`, nicht auf `main`)
 - [ ] **AMD/Dispatch-Tests** mergen (Branch `test/amd-stt-und-dispatch`; Verhalten auf `main` ist schon da, Tests noch nicht)
+- [ ] **Status-Option „nicht gemeldet“:** Code schreibt `NE JAVLJA SE`; Plan L10 behauptet Airtable-Option `NE JAVLJAJU SE`. Gegen Live-Select prüfen.
+- [ ] **`scenarios.yaml` SCN_ulkbtr58v3dF** erwartet noch `status_boravka`; Katalog hat `abfragen=False` (`docs/TESTEN.md`)
 
 ## Entschieden (05.11.2026, Betrieb 10.–11.11.2026)
 - Mehrfache Erfahrung und Ausbildung: Option B (direkt in `Radno iskustvo` / `Obrazovanje`)
@@ -40,4 +42,4 @@ title: Backlog – Lina Outbound
 6. [ ] Feinschliff Persona, Wissen und Einwände (v3-Prompt, noch nicht abgenommen)
 7. [x] SIP-Outbound (`docs/TELEFONIE.md`)
 8. [ ] Später: Inbound-Agent
-9. [ ] Docs-Branch mergen: README/ARCHITEKTUR/BETRIEB/PROMPTS liegen noch nicht auf `main`
+9. [ ] Docs-Branch mergen: README/ARCHITEKTUR/BETRIEB/PROMPTS liegen noch nicht auf `main` (`docs/betrieb-runbook-pitanja`). Vergleich: https://github.com/dsactivi-2/Lina-OAI-Claude/compare/main...docs/betrieb-runbook-pitanja?expand=1
