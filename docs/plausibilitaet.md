@@ -26,6 +26,7 @@ Das Backend-Modell ruft das Tool `provjeri_podatke` auf, sobald Stationen bzw. A
 - **Ausnahme `govor.py`:** der L1-Check in `pitanje_preklapanje` nutzt fest `date(2026, 11, 9)`, nicht die Session-Uhr.
 - **Geburtsdatum:** aus `Datum rođenja`. Fehlt es, entfallen L4, L6, L9 und L10.
 - Unscharfe Angaben („oko 2015“, „ljeto 2018“) werden auf das Jahr bzw. den Monat normalisiert und mit `approx=true` geprüft.
+- Parser (`src/lina/datumi.py` `parse_datum`): `YYYY`, `YYYY-MM` oder `MM.YYYY`, `YYYY-MM-DD`, `DD.MM.YYYY`. Ungültig → `None`. `kraj=True` (Feld `Do`) füllt fehlende Teile zum Periodenende (31.12. bzw. letzter Tag des Monats), sonst zum Anfang. Nur Jahr oder nur Monat → `approx=True`; volles Kalenderdatum → `approx=False`.
 - Toleranzen (`src/lina/plausibilitaet.py`): L1-Überlappung 31 Tage genau, 366 Tage wenn `approx`; L8-Lücke > 365 Tage (+366 wenn `approx`).
 
 ## Ausgabe des Tools

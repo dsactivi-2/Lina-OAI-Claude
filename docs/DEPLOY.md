@@ -39,6 +39,16 @@ lk agent create --region eu-central --secrets-file .env.cloud
 ```
 Legt `livekit.toml` mit der Agent-ID an (die Datei committen, sie enthält keine Secrets).
 
+LiveKit Cloud baut das Image aus dem `Dockerfile`:
+
+- Basis `ghcr.io/astral-sh/uv:python3.14-bookworm-slim` (`PYTHON_VERSION=3.14`).
+- `uv sync --locked` — ohne aktuelle `uv.lock` bricht der Build ab.
+- `uv run --module livekit.agents download-files` **vor** `COPY . .` (Cache über Code-Änderungen).
+- Start: `uv run src/agent.py start` als User `appuser`.
+- `.dockerignore` hält `tests/`, `.github/`, `.env.*`, `testanruf*.json` und Coding-Agent-Dateien draußen. Knowledge-Markdown unter `docs/knowledge/` muss ins Image, sonst ist der Prompt leer.
+
+Lokal: 3.10–3.14. `ruff.yml` nutzt 3.12. Cloud-Image und `simulations.yml` nutzen 3.14.
+
 ## 3. Weitere Versionen
 ```bash
 lk agent deploy

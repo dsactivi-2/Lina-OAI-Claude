@@ -114,6 +114,9 @@ Lina schreibt Personendaten **nicht** als neue Zeile in `Prijave (test)`. **Pers
 
 Ishod in `Pozivi Lina` (Code `src/lina/stanje.py`): `zavrseno` · `djelimicno` · `povratni_poziv` · `nije_zainteresiran` · `ne_zovite_vise` · `pogresna_osoba` · `prekinuto`.
 Ohne `zavrsi_razgovor` gilt `ishod_bez_kraja()`: Rückruf oder schon erfasste Angaben sind kein Abbruch.
+v3, Alter ≥ 45 und `nije_zainteresiran`: Prefix `Dob 45+ – ne ispunjava uslov.` vor dem Sažetak.
+
+`javio_se` für den Status-Patch: wahr, wenn `ishod` nicht `None`/`prekinuto` ist **oder** das Transkript `"Kandidat:"` enthält (`airtable._status_einmal`). Mailbox ohne Kandidaten-Turn → `NE JAVLJA SE`. Ein Gespräch, das mit Teilangaben endet (`djelimicno`), zählt als gemeldet.
 
 ## Umsetzung (Stand Code `3555ea6`)
 - Werte ohne eigenes Airtable-Feld (Deutsch- und Englisch-Niveau, Kinder, Smjer/Stepen der Schule, Erklärungen zu Logikprüfungen, Gesprächsergebnis, Zusammenfassung) stehen bis zum Anlegen der neuen Spalten als Notiz in `Dopune` → `Opis iskustva ili obrazovanja`.

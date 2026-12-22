@@ -4,14 +4,15 @@ title: Betrieb, Setup und Fallstricke
 
 # Betrieb, Setup und Fallstricke
 
-Stand: Code auf `main` (Commit `3555ea6`). Doku ergänzt 21.12.2026. Keine Secrets, keine Telefonnummern, keine echten Namen.
+Stand: Code auf `main` (Commit `3555ea6`). Doku ergänzt 22.12.2026. Keine Secrets, keine Telefonnummern, keine echten Namen.
 
 Schnellstart und Architektur: [`README.md`](../README.md), [`docs/ARCHITEKTUR.md`](ARCHITEKTUR.md).
 Staging/Production: [`docs/DEPLOY.md`](DEPLOY.md). SIP: [`docs/TELEFONIE.md`](TELEFONIE.md).
 
 ## Lokales Setup
 
-Python **3.10–3.14** (`pyproject.toml`). Pakete über `uv`; `yarl` ist auf `<1.24` beschränkt.
+Python **3.10–3.14** (`pyproject.toml`). Das Cloud-Image und `simulations.yml` nutzen **3.14**,
+`ruff.yml` **3.12**. Pakete über `uv`; `yarl` ist auf `<1.24` beschränkt.
 
 ```bash
 uv sync
@@ -21,7 +22,8 @@ uv run pytest -q && uv run ruff check src tests
 
 LiveKit-CLI ab 2.18.8 (`lk --version`). Cloud-Auth: `lk cloud auth`, danach `lk app env --write --destination .env.local` für URL und API-Keys.
 
-Read-only Bestandsaufnahme (ändert nichts, maskiert Keys):
+Read-only Bestandsaufnahme (`tools/lk-audit.sh`): ändert nichts, maskiert Keys, prüft `lk`/`uv`,
+LiveKit-Projektliste, `CLAUDE.md`/`AGENTS.md`, Variablen**namen** in `.env.local` (keine Werte).
 
 ```bash
 bash tools/lk-audit.sh .
@@ -105,6 +107,7 @@ Details: [`docs/airtable.md`](airtable.md).
 | Testanruf landet in Production | `--deployment` / `--agent-deployment staging` fehlt | immer explizit Staging |
 | Debugger-Gespräch in Airtable | `zavrsi_razgovor` / Abbruch schreibt Dopune an K-0196 | Testdatensätze löschen oder `Odbačeno` |
 | Lina liest `title: …` und `---` vor | Knowledge-Frontmatter geht roh in den Prompt | Frontmatter klein halten; Stripper auf Branch `test/znanje-frontmatter` |
+| Lina sagt „ok“ / „tisuće“, dann weiter bosnisch | `jezik.py` hängt in v3 eine stille Note an (max. 2×) | Wortliste ist der Code, nicht der Prompt; v2 macht das nicht |
 | Langfuse-Trace unter `production` | `LINA_ENV` lokal nicht gesetzt | `LINA_ENV=lokal` in `.env.local` |
 | Pozivi-Okruženje `staging` in Production | `_okruzenje()` liest `LIVEKIT_DEPLOYMENT`, nicht `LIVEKIT_AGENT_DEPLOYMENT` | `LIVEKIT_DEPLOYMENT=production` oder `LINA_OKRUZENJE` |
 | `lk agent delete` ohne Flag | löscht das Original | nur mit `--deployment staging` |

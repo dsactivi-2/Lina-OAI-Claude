@@ -27,4 +27,4 @@ Freitext bleibt nur, wo eine Liste nicht sinnvoll ist: Firmenname, Position, Sch
 
 `dodaj_radno_mjesto.drzava` ist Freitext (kein `werte`-Validator). Land landet 1:1 in `Radno iskustvo` → `Država`.
 
-Datumsangaben: `Od`/`Do` als Datum. Ist nur das Jahr bekannt, gilt der 01.01. bzw. 31.12. des Jahres, `approx=true`. Der Vermerk „Datum približan …“ geht nach `Radno iskustvo` → `Opis` (`RI.OPIS`), nicht in ein Feld `Napomena provjere`.
+Datumsangaben: `Od`/`Do` über `datumi.parse_datum` (`YYYY`, `YYYY-MM`/`MM.YYYY`, `YYYY-MM-DD`, `DD.MM.YYYY`). Ist nur das Jahr bekannt, gilt der 01.01. bzw. 31.12. des Jahres, `approx=true`. Der Vermerk „Datum približan …“ geht nach `Radno iskustvo` → `Opis` (`RI.OPIS`), nicht in ein Feld `Napomena provjere`.

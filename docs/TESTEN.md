@@ -84,8 +84,26 @@ lk agent simulate audio --scenarios scenarios-lina3.yaml      # Prompt v3
 lk agent simulate audio --scenarios scenarios-gpt-live.yaml   # Abschied, Auflegen, GPT-Live
 lk agent simulate list
 ```
-Simulationen nutzen **keinen** Airtable-Zugriff: Kandidaten kommen aus `userdata`
-(`src/lina/simulacija.py`), der Endzustand wird in `on_simulation_end` geprüft.
+Simulationen nutzen **keinen** Airtable-Zugriff: `src/agent.py` baut einen `FakeStore` aus
+`userdata` (`src/lina/simulacija.py`). Die Record-ID ist fest `recSIMULACIJA00001`.
+Naive ISO-Zeit in `userdata.sada` (z. B. `2026-11-05T10:00`) bekommt `Europe/Sarajevo` und
+landet in `Stanje.fiksno_vrijeme` — nicht in `LINA_NOW`.
+
+Schlüssel in `userdata` (nur diese werden gemappt, Rest ignoriert):
+
+| Block | Keys |
+|---|---|
+| `kandidat` | `ime`, `sifra`, `telefon`, `drzavljanstvo`, `vozacka`, `status_boravka`, `radna_dozvola`, `datum_rodjenja`, `mjesto_rodjenja`, `adresa`, `bracno_stanje`, `email`, `vjestine`, `njemacki`, `radno_mjesto`, `kompanija`, `skola` |
+| `radno_iskustvo[]` | `pozicija`, `poslodavac`, `od`, `do`, `aktuelno` |
+| `obrazovanje[]` | `skola`, `adresa_skole`, `od`, `do` |
+| `dopune[]` | `status_pregleda`, plus dieselben Dopune-Felder wie `_DOPUNE_ZIEL` |
+| `expected_state` | siehe unten |
+
+Leerer oder fehlender Kandidaten-Key = Feld fehlt. Endzustand prüft `on_simulation_end`:
+bis zu **10 s** warten, bis `stanje.ishod` gesetzt ist, plus 1 s extra. GPT-Live delegiert
+asynchron; ohne diese Pause endet die Simulation oft mit Linas Abschiedssatz, bevor das
+Backend die letzten Tools geschrieben hat.
+
 `expected_state`-Keys in `razlike()`: `sacuvano`, `nije_sacuvano`, `broj_novih_radnih_mjesta`,
 `broj_novih_skola`, `povratni_poziv`, `ishod`, plus `bez_napomena_provjere` (keine
 Plausibilitäts-Notizen) und `napomena_provjere` (Prefix-Match auf den Schlüssel).

@@ -4,7 +4,7 @@ title: Architektur und öffentliche Schnittstellen
 
 # Architektur und öffentliche Schnittstellen
 
-Stand: Code auf `main` (Commit `3555ea6`). Doku ergänzt 21.12.2026. Lina entscheidet nichts über Eignung; der Code hält Zustand, Freigaben und Schreibzugriffe.
+Stand: Code auf `main` (Commit `3555ea6`). Doku ergänzt 22.12.2026. Lina entscheidet nichts über Eignung; der Code hält Zustand, Freigaben und Schreibzugriffe.
 
 ## Einstieg
 
@@ -14,7 +14,7 @@ Stand: Code auf `main` (Commit `3555ea6`). Doku ergänzt 21.12.2026. Lina entsch
 2. Langfuse optional (`src/lina/telemetrie.py`), Metadaten `lina.record_id` und `lina.prompt_verzija`.
 3. Pre-Call-Fetch **vor** `session.start`. Fehler → `shutdown`, kein Gespräch.
 4. `izracunaj()` in `src/lina/kontekst.py` baut die Zusammenfassung `vorhanden` / `nedostaje` (inkl. nicht verworfener `Dopune`).
-5. GPT-Live (`openai/gpt-live-1`) + Silero-VAD + ai-coustics `EnhancerModel.QUAIL_VF_S`.
+5. GPT-Live (`openai/gpt-live-1`) + Silero-VAD + ai-coustics `EnhancerModel.QUAIL_VF_S`. GPT-Live steuert Turns selbst; die VAD ist trotzdem nötig, damit Barge-in die Wiedergabe stoppt (`src/agent.py`).
 6. Start mit `PozdravAgent` plus `EndCallTool(end_instructions=None, ignore_on_enter=True)`. Nach dem Connect: AMD, außer in Simulationen.
 
 Ohne `record_id` loggt der Entrypoint den Fehler und startet die Session nicht.
@@ -78,26 +78,40 @@ Nach `ctx.connect()`, nicht in Simulationen (`src/agent.py`).
 
 `Prijave` wird **nicht** mit Personendaten beschrieben. Der einzige Patch ist der Status, und nur wenn der aktuelle Wert in `{leer, New Lead, NE JAVLJA SE}` liegt (`src/lina/status_odluka.py`). Spätere Stapel bleiben unangetastet.
 
-Ishod-Werte im Code (`src/lina/stanje.py`): `zavrseno`, `djelimicno`, `povratni_poziv`, `nije_zainteresiran`, `ne_zovite_vise`, `pogresna_osoba`, `prekinuto`. Gesprächsende ohne `zavrsi_razgovor` → `ishod_bez_kraja()` (Rückruf oder Teilangaben zählen nicht als Abbruch).
+Ishod-Werte im Code (`src/lina/stanje.py`): `zavrseno`, `djelimicno`, `povratni_poziv`, `nije_zainteresiran`, `ne_zovite_vise`, `pogresna_osoba`, `prekinuto`. Gesprächsende ohne `zavrsi_razgovor` → `ishod_bez_kraja()`:
 
-Status-Namen setzt der Code aus Fakten, nicht das Modell:
+| Vorhanden | Ishod |
+|---|---|
+| Rückruftermin | `povratni_poziv` |
+| Angaben, neue Stationen oder Schulen | `djelimicno` |
+| sonst | `prekinuto` |
+
+Ohne diese Unterscheidung würde ein Dispatcher denselben Kandidaten erneut anrufen. Shutdown-Callback `spremi_na_kraju` setzt `ishod` nur, wenn er noch leer ist, und kürzt ein fehlendes `sazetak` aus dem Transkript auf 240 Zeichen.
+
+Status-Namen setzt der Code aus Fakten, nicht das Modell (`status_odluka.odluka`, aufgerufen in `airtable._status_einmal`):
+
+`javio_se` ist wahr, wenn `ishod` nicht `None`/`prekinuto` ist **oder** das Transkript `"Kandidat:"` enthält. AMD-Mailbox (`ishod=prekinuto`, oft ohne Kandidaten-Turn) zählt als nicht gemeldet.
 
 | Bedingung | Status |
 |---|---|
-| nicht gemeldet | `NE JAVLJA SE` |
+| `javio_se` falsch | `NE JAVLJA SE` |
 | negativ + kein Interesse + keine Erfahrung | `Odustao` |
 | Interesse, Unterlagen vollständig | `Pre-casting` |
-| Interesse, Teil der Unterlagen oder persönliche Daten | `Zeleni / obrada` |
+| Interesse, Teil der Unterlagen oder `licni_popunjeni` | `Zeleni / obrada` |
 | Interesse, sonst | `Zainteresiran` |
 | Interesse ≠ da | kein Schreibzugriff |
 
+`licni_popunjeni()` prüft Name, Vorwahl, Telefon, E-Mail, Adresse, Geburt, Geburtsort, Staatsangehörigkeit, Führerschein, Familienstand — **nicht** `status_boravka` / `radna_dozvola`. Unterlagen: Dateifeld **oder** Option in `Dokumenti` (`DIPLOMA`/`SVJEDOČANSTVO 1–4`, `SLIKA PASOŠA`, `FOTOGRAFIJA ZA CV`).
+
+v3 und `ishod=nije_zainteresiran` plus Alter ≥ 45: `Sažetak` in Pozivi bekommt das Prefix `Dob 45+ – ne ispunjava uslov.` (`airtable.napravi_zapise`). Das Tool `sacuvaj_podatak` liefert bei `datum_rodjenja` über der Grenze den `KRAJ:`-Hinweis (`nije_zainteresiran`).
+
 ## Transkript nach R2 (optional)
 
-Nach dem `Pozivi`-Datensatz versucht `r2.stavi()` einen Upload. Fehlen Secrets oder schlägt PUT fehl, bleibt die Pozivi-Zeile trotzdem stehen.
+Nach dem `Pozivi`-Datensatz versucht `r2.stavi()` einen Upload. Fehlen Secrets, ist der Text leer, oder schlägt PUT fehl, bleibt die Pozivi-Zeile trotzdem stehen.
 
 Schlüssel: `{staging|production}/{record_id}/{pozivi_id}.txt`. Öffentliche URL landet in `Pozivi Lina` → Link (`fld1cRL36FOnMHXRT`).
 
-Benötigte Variablen (alle oder keine): `R2_BUCKET`, `R2_PUBLIC_BASE`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`. Nicht in Logs schreiben.
+Benötigte Variablen (alle oder keine): `R2_BUCKET`, `R2_PUBLIC_BASE`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`. `R2_ENDPOINT` ohne Schema, ohne `..` und ohne `<`. PUT-Timeout **8 s**, Signatur AWS4 `auto/s3`. Leerer Text oder fehlendes `aiohttp` → kein Upload, kein Exception-Pfad nach oben. Nicht in Logs schreiben.
 
 Umgebung für Pozivi/`_okruzenje()`: `LIVEKIT_DEPLOYMENT` oder `LINA_OKRUZENJE`, sonst `staging`. Das ist **nicht** dasselbe wie `LIVEKIT_AGENT_DEPLOYMENT` (Prompt-Wahl, siehe `docs/PROMPTS.md`).
 
@@ -106,7 +120,8 @@ Umgebung für Pozivi/`_okruzenje()`: `LIVEKIT_DEPLOYMENT` oder `LINA_OKRUZENJE`,
 | Modul | Rolle |
 |---|---|
 | `govor.py` | Pflichtnachfragen aus dem Gesagten (Schule, Jahres-Überlappung, Behauptung ohne Station in der Bewerbung), ohne auf ein Tool zu warten |
-| `jezik.py` | v3: kroatische/ekavische Wörter und DE/EN-Floskeln in Linas Text → `append_instructions`, max. 2 Hinweise pro Anruf |
+| `jezik.py` | v3: kroatische/ekavische Wörter und DE/EN-Floskeln in Linas **gesprochener** Antwort → `append_instructions`, max. 2 Hinweise pro Anruf |
+| `datumi.py` | `parse_datum`: `YYYY`, `YYYY-MM`/`MM.YYYY`, `YYYY-MM-DD`, `DD.MM.YYYY`. `kraj=True` füllt zum Periodenende (31.12. / Monatsende), sonst Anfang. Unscharf → `approx=True` |
 | `mapa.py` | Nominatim `countrycodes=ba`, Timeout 4 s, UA `JobStep-Lina/1.0 (plausibilnost adrese)`, In-Memory-Cache. `None` = Netz weg, nicht nachfragen. `False` = kein Treffer, einmal nachfragen. Offensichtlich fake (`test`, `asdf`, `qwerty`, …) → nachfragen. Nur Straße ohne Stadt nach dem Komma zählt als ok |
 | `plausibilitaet.py` | L1–L10 |
 | `dialog.py` | Gespräch beider Seiten für Langfuse, Telefonnummern/Secrets maskiert |
@@ -132,7 +147,19 @@ Constraints:
 
 Prompt-Änderung an der Gesprächsführung ändert diese Nachfragen nicht. Verhalten hier: zuerst `tests/test_govor.py`, dann `govor.py`.
 
-Das Alter im Prompt (`kontekst.za_instrukcije`) nutzt `date.today()` auf dem Host, nicht `Europe/Sarajevo` / `Stanje.sada()`. `trenutno_vrijeme` und Rückrufe laufen über `zeit.sada()` (`LINA_NOW` oder echte Uhr). Simulationen pinnen meist `userdata.sada` → `Stanje.fiksno_vrijeme`, nicht die Env.
+### `jezik.py`: Korrektur ohne Keyword-Biasing
+
+GPT-Live über Inference hat kein Keyword-Biasing, Bosnisch keine eigene Stimme. Deshalb hängt `src/agent.py` in v3 an `conversation_item_added` (nur `role=assistant`):
+
+1. `jezik.nalazi()` scannt Linas Text gegen `_PRAVILA` (Wortgrenzen, case-insensitive).
+2. Schon gesehene **Ersatzwörter** (`zamjena`) werden übersprungen — `tisuće` und `tisuću` teilen `hiljada`.
+3. `duplex_session.append_instructions(jezik.napomena(…))`, Grenze 500 Tokens. Die Note listet höchstens vier Paare und sagt: nicht laut korrigieren, nur weiter bosnisch.
+4. Höchstens `MAX_ISPRAVKI=2` **gesendete Hinweise** pro Anruf, nicht zwei Wörter.
+5. Schlägt `append_instructions` fehl: Debug-Log, Zähler bleibt. Geloggt werden nur Ersatzwörter, nicht der Originalsatz.
+
+Der Listener ist immer registriert, kehrt in v2 aber sofort um (`not verzija.je_v3()`). Wortliste nicht im Prompt duplizieren; Quelle ist `jezik.py`. Tests: `tests/test_jezik.py`.
+
+Das Alter im Prompt (`kontekst.za_instrukcije`) nutzt `date.today()` auf dem Host, nicht `Europe/Sarajevo` / `Stanje.sada()`. `trenutno_vrijeme` und Rückrufe laufen über `zeit.sada()` (`LINA_NOW` oder echte Uhr). Simulationen pinnen meist `userdata.sada` → `Stanje.fiksno_vrijeme`, nicht die Env. Simulationen nutzen `FakeStore` und die feste Record-ID `recSIMULACIJA00001`.
 
 ## Dispatch / n8n
 

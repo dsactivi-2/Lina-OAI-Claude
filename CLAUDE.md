@@ -60,7 +60,7 @@ Zweistufiger Outbound-Prozess:
 - `src/lina/prompts_v2.py`: eingefrorener Produktions-Prompt · `prompts.py`: v3
 - `src/lina/airtable.py`: Lesen, Schreiben, einmal Status · `status_odluka.py`: Statusname aus Fakten
 - `src/lina/r2.py`: optionales Transkript nach R2 · `dialog.py` / `telemetrie.py`: Langfuse
-- `src/lina/govor.py`: Pflichtfragen aus dem Gesagten · `jezik.py`: ijekavica-Korrektur · `mapa.py`: Nominatim BA
+- `src/lina/govor.py`: Pflichtfragen aus dem Gesagten · `jezik.py`: ijekavica-Korrektur (v3, max. 2 Hinweise, Listener in `agent.py`) · `mapa.py`: Nominatim BA · `datumi.py`: Datumsparser für Stationen und Alter
 - `src/lina/simulacija.py`: Szenarien-Daten und Endzustands-Prüfung
 
 ## Projektdokumente

@@ -3,6 +3,13 @@
 Versionsnummer: `pyproject.toml` (Hauptversion.Funktion.Korrektur). Ablauf: `docs/DEPLOY.md`.
 „LiveKit-Version“ = ID aus `lk agent status` (für `lk agent rollback`).
 
+## Docs – 22.12.2026 (kein Versionsbump)
+- `docs/ARCHITEKTUR.md`: `jezik.py`-Laufzeit (Listener, `MAX_ISPRAVKI`, Ersatzwort-Dedup), `ishod_bez_kraja` / `javio_se`, Silero-Barge-in, R2 8 s, Alter-45-Sažetak.
+- `docs/TESTEN.md`: Simulations-`userdata`-Vertrag, 10 s + 1 s Wartezeit auf `ishod`.
+- `docs/DEPLOY.md`: Cloud-Image Python 3.14, `uv sync --locked`, `download-files`, `.dockerignore`.
+- `docs/plausibilitaet.md` / `docs/feldwerte.md`: `datumi.parse_datum`-Formate.
+- `docs/BETRIEB.md` / `docs/airtable.md`: Python 3.12 vs 3.14, `javio_se`, `lk-audit.sh`.
+
 ## Docs – 21.12.2026 (kein Versionsbump)
 - `docs/airtable.md`: Pre-Call-Block = `za_instrukcije()` (kein `nedostaje_dokumenti`); Dopune-Felder aus `_DOPUNE_ZIEL`; Rückruf allein erzeugt Dopune; HTTP-Limits; Status-Option `NE JAVLJA SE`.
 - `docs/ARCHITEKTUR.md`: 14 s Auflegen nach `zavrsi_razgovor`, `QUAIL_VF_S`, Nominatim-Timeout, `date.today()` beim Alter.
