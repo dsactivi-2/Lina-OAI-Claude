@@ -4,7 +4,7 @@ title: "Airtable: Schema, Pflichtunterlagen, Pre-Call-Fetch"
 
 # Airtable: Schema, Pflichtunterlagen, Pre-Call-Fetch
 
-Stand Schema: 05.11.2026 (Connector, nur Struktur). Schreibpfad, Status und Fragenkatalog `PITANJA`: Code `3555ea6` / 21.12.2026, siehe `docs/ARCHITEKTUR.md` und `src/lina/config.py`.
+Stand Schema: 05.11.2026 (Connector, nur Struktur). Schreibpfad, Status und Fragenkatalog `PITANJA`: Code `3555ea6` / 28.12.2026, siehe `docs/ARCHITEKTUR.md` und `src/lina/config.py`.
 **[Startwert]** = meine Annahme für den ersten Entwurf, von Denis noch zu bestätigen bzw. anzupassen.
 
 ## Base
@@ -116,7 +116,7 @@ Ishod in `Pozivi Lina` (Code `src/lina/stanje.py`): `zavrseno` · `djelimicno` �
 Ohne `zavrsi_razgovor` gilt `ishod_bez_kraja()`: Rückruf oder schon erfasste Angaben sind kein Abbruch.
 v3, Alter ≥ 45 und `nije_zainteresiran`: Prefix `Dob 45+ – ne ispunjava uslov.` vor dem Sažetak.
 
-`javio_se` für den Status-Patch: wahr, wenn `ishod` nicht `None`/`prekinuto` ist **oder** das Transkript `"Kandidat:"` enthält (`airtable._status_einmal`). Mailbox ohne Kandidaten-Turn → `NE JAVLJA SE`. Ein Gespräch, das mit Teilangaben endet (`djelimicno`), zählt als gemeldet.
+`javio_se` für den Status-Patch: wahr, wenn `ishod` nicht `None`/`prekinuto` ist **oder** das Transkript `"Kandidat:"` enthält (`airtable._status_einmal`). Mailbox ohne Kandidaten-Turn → `NE JAVLJA SE`. Ein Gespräch, das mit Teilangaben endet (`djelimicno`), zählt als gemeldet — der Status-Name folgt trotzdem nur, wenn `zavrsi_razgovor` die drei Fakten gesetzt hat (`zainteresiran` / `negativan_komentar` / `iskustvo_u_poslu`, Default `nepoznato`). Ohne `zainteresiran=da` bleibt `Status kandidata` unverändert, auch wenn Dopune und Pozivi schon da sind. `tests/test_status_odluka.py`: ein unklarer Fakt verhindert `Odustao`; `zainteresiran != da` verhindert `Zainteresiran` / `Zeleni` / `Pre-casting`.
 
 ## Umsetzung (Stand Code `3555ea6`)
 - Werte ohne eigenes Airtable-Feld (Deutsch- und Englisch-Niveau, Kinder, Smjer/Stepen der Schule, Erklärungen zu Logikprüfungen, Gesprächsergebnis, Zusammenfassung) stehen bis zum Anlegen der neuen Spalten als Notiz in `Dopune` → `Opis iskustva ili obrazovanja`.

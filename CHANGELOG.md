@@ -3,6 +3,12 @@
 Versionsnummer: `pyproject.toml` (Hauptversion.Funktion.Korrektur). Ablauf: `docs/DEPLOY.md`.
 „LiveKit-Version“ = ID aus `lk agent status` (für `lk agent rollback`).
 
+## Docs – 28.12.2026 (kein Versionsbump)
+- `docs/ARCHITEKTUR.md`: drei Pflichtfrage-Pfade (`govor.py`, `_logika_odmah`, `_mjesto_odmah`); Status-Fakten in `zavrsi_razgovor`; Auflegen ohne Fakten = kein Status-Patch; zwei Uhren (Prompt `date.today()` vs. Tools `stanje.sada()`); Langfuse-Setup.
+- `docs/BETRIEB.md`: Symptome Status bleibt New Lead, Überlappung ohne `provjeri_podatke`, `LINA_ENV` mit Prefix `langfuse`.
+- `docs/TESTEN.md`: Langfuse-Maskierung, Prozessor-Reihenfolge, `expected_state` prüft keine Status-Fakten.
+- `docs/airtable.md` / `docs/feldwerte.md`: Hangup-Statusvertrag; `dob_djece` akzeptiert `mala`/`veća`.
+
 ## Docs – 22.12.2026 (kein Versionsbump)
 - `docs/ARCHITEKTUR.md`: `jezik.py`-Laufzeit (Listener, `MAX_ISPRAVKI`, Ersatzwort-Dedup), `ishod_bez_kraja` / `javio_se`, Silero-Barge-in, R2 8 s, Alter-45-Sažetak.
 - `docs/TESTEN.md`: Simulations-`userdata`-Vertrag, 10 s + 1 s Wartezeit auf `ishod`.

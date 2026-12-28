@@ -5,7 +5,7 @@ title: Plausibilitätsprüfung (Logikfehler)
 # Plausibilitätsprüfung (Logikfehler)
 
 **Prinzip:** Die Prüfung macht der **Code**, nicht das Modell, weil Datumsrechnung im Code zuverlässig ist.
-Das Backend-Modell ruft das Tool `provjeri_podatke` auf, sobald Stationen bzw. Angaben gesammelt sind. Das Tool liefert eine Liste von Auffälligkeiten zurück. Lina fragt **pro Auffälligkeit genau einmal** freundlich nach. Bestätigt der Kandidat, wird die Angabe **übernommen und als Hinweis markiert**, nicht korrigiert und nicht erneut gefragt.
+Das Backend-Modell ruft das Tool `provjeri_podatke` auf, sobald Stationen bzw. Angaben gesammelt sind. Zusätzlich hängt `_logika_odmah()` dieselben L1–L10-Treffer an die Rückgabe von `dodaj_radno_mjesto` / `dodaj_skolu` (und den Korrektur-Tools), ohne auf den expliziten Aufruf zu warten. `govor.py` prüft Überlappung schon im Gesagten. Alle drei Pfade teilen `stanje.pitani_nalazi`. Lina fragt **pro Auffälligkeit genau einmal**. Bestätigt der Kandidat, wird die Angabe **übernommen und als Hinweis markiert**, nicht korrigiert und nicht erneut gefragt.
 
 ## Regeln
 | Nr. | Regel | Beispiel | Reaktion |

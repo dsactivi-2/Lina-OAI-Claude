@@ -42,4 +42,4 @@ title: Backlog – Lina Outbound
 6. [ ] Feinschliff Persona, Wissen und Einwände (v3-Prompt, noch nicht abgenommen)
 7. [x] SIP-Outbound (`docs/TELEFONIE.md`)
 8. [ ] Später: Inbound-Agent
-9. [ ] Docs-Branch mergen: README/ARCHITEKTUR/BETRIEB/PROMPTS liegen noch nicht auf `main` (`docs/betrieb-runbook-pitanja`, Stand 22.12.2026). Vergleich: https://github.com/dsactivi-2/Lina-OAI-Claude/compare/main...docs/betrieb-runbook-pitanja?expand=1
+9. [ ] Docs-Branch mergen: README/ARCHITEKTUR/BETRIEB/PROMPTS liegen noch nicht auf `main` (`docs/betrieb-runbook-pitanja`, Stand 28.12.2026). Vergleich: https://github.com/dsactivi-2/Lina-OAI-Claude/compare/main...docs/betrieb-runbook-pitanja?expand=1

@@ -4,7 +4,7 @@ title: Betrieb, Setup und Fallstricke
 
 # Betrieb, Setup und Fallstricke
 
-Stand: Code auf `main` (Commit `3555ea6`). Doku ergänzt 22.12.2026. Keine Secrets, keine Telefonnummern, keine echten Namen.
+Stand: Code auf `main` (Commit `3555ea6`). Doku ergänzt 28.12.2026. Keine Secrets, keine Telefonnummern, keine echten Namen.
 
 Schnellstart und Architektur: [`README.md`](../README.md), [`docs/ARCHITEKTUR.md`](ARCHITEKTUR.md).
 Staging/Production: [`docs/DEPLOY.md`](DEPLOY.md). SIP: [`docs/TELEFONIE.md`](TELEFONIE.md).
@@ -37,7 +37,7 @@ Vier ähnlich benannte Variablen steuern **verschiedene** Dinge. Verwechslung is
 |---|---|---|
 | `LIVEKIT_AGENT_DEPLOYMENT` | Prompt-Wahl: Wert `staging` → v3, sonst v2 (`src/lina/verzija.py`) | LiveKit Cloud am Job |
 | `LIVEKIT_DEPLOYMENT` / `LINA_OKRUZENJE` | `Pozivi Lina` → Okruženje und R2-Pfad-Prefix (`src/lina/airtable.py` `_okruzenje()`). Unbekannt oder leer → `staging` | optional; nicht dasselbe wie oben |
-| `LINA_ENV` | Langfuse-Environment (`src/lina/telemetrie.py`). Sonst `LIVEKIT_AGENT_DEPLOYMENT`, sonst `production` | lokal setzen, sonst Tests als `production` |
+| `LINA_ENV` | Langfuse-Environment (`src/lina/telemetrie.py`). Sonst `LIVEKIT_AGENT_DEPLOYMENT`, sonst `production`. Nur `[a-z0-9_-]`, max. 40 Zeichen; Werte mit Prefix `langfuse` → `production` | lokal setzen, sonst Tests als `production` |
 | `LINA_PROMPT` | Erzwingt v2/v3 | **nur** `.env.local`. Nie als Cloud-Secret: Secrets gelten für alle Deployments. In `.env.example` steht `v2` — diese Zeile nicht in Cloud-Secrets kopieren |
 
 Weitere:
@@ -112,6 +112,10 @@ Details: [`docs/airtable.md`](airtable.md).
 | Pozivi-Okruženje `staging` in Production | `_okruzenje()` liest `LIVEKIT_DEPLOYMENT`, nicht `LIVEKIT_AGENT_DEPLOYMENT` | `LIVEKIT_DEPLOYMENT=production` oder `LINA_OKRUZENJE` |
 | `lk agent delete` ohne Flag | löscht das Original | nur mit `--deployment staging` |
 | Lina fragt unvermittelt nach Schule / Überlappung / Maschine | `govor.py` hängt eine Developer-Pflichtfrage in den Turn | einmalig pro Schlüssel; Tests in `tests/test_govor.py`. Siehe [`docs/ARCHITEKTUR.md`](ARCHITEKTUR.md) |
+| Lina fragt nach Überlappung, Trace ohne `provjeri_podatke` | `_logika_odmah()` hängt L1–L10 an die Rückgabe von `dodaj_radno_mjesto` / `dodaj_skolu` | gewollt; dieselbe Menge `pitani_nalazi`. Siehe [`docs/ARCHITEKTUR.md`](ARCHITEKTUR.md) |
+| Kandidat hat gesprochen, Status bleibt `New Lead` | `zavrsi_razgovor` kam nicht: Fakten bleiben `nepoznato`, `odluka` schreibt nur bei `zainteresiran=da` (oder `NE JAVLJA SE` / `Odustao`) | Pozivi/Dopune prüfen; Status nicht per Hand auf „erreicht“ setzen, bis die drei Fakten da sind |
+| Prompt sagt 45+, Tool speichert das Geburtsdatum trotzdem | Prompt-Alter = `date.today()` auf dem Host; Tool-Alter = `stanje.sada()` (`LINA_NOW` / Sarajevo) | Uhren nicht mischen; lokal `LINA_NOW` und Host-Datum prüfen |
+| Langfuse-Trace unter `production` trotz `LINA_ENV=langfuse-lokal` | `umgebung()` verwirft Werte mit Prefix `langfuse` | `LINA_ENV=lokal` oder `lina-dev`, nicht `langfuse-…` |
 | GitHub Action „Tag livekit-agents version“ erzeugt kein Tag | Workflow sucht `livekit-agents==…`, `pyproject.toml` pinnt `~=1.8` | Lina-Tags manuell laut [`docs/DEPLOY.md`](DEPLOY.md) |
 | PR nach `main` wird rot, `uv.lock` / `livekit.toml` „sollten nicht im Git sein“ | Starter-Workflow `template-check.yml` | Datei liegt nicht mehr auf diesem Docs-Branch; nach Merge von `main` entfernen, falls sie zurückkommt |
 

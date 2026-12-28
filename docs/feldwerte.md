@@ -18,7 +18,7 @@ Freitext bleibt nur, wo eine Liste nicht sinnvoll ist: Firmenname, Position, Sch
 | Bračno stanje | `Neoženjen/Neudata` · `Oženjen/Udata` · `Vanbračna zajednica` · `Razveden/Razvedena` · `Udovac/Udovica` |
 | Djeca (neu) | `Da` · `Ne` |
 | Broj djece (neu) | ganze Zahl ≥ 1 (nur wenn Djeca = Da) |
-| Dob djece (neu) | Zahlen kommagetrennt, z. B. `4, 9` |
+| Dob djece (neu) | Zahlen kommagetrennt, z. B. `4, 9` (jede Zahl `< 60`); oder `mala` · `veća` · `mala i veća`. Aliase: `mali`/`male` → `mala`; `veći`/`vece`/`veliki`/`velika` → `veća` (`werte.dob_djece`) |
 | Njemački – nivo / Engleski – nivo (neu) | `Nema` · `Osnove (A1–A2)` · `Srednje (B1–B2)` · `Napredno (C1–C2)` |
 | Stepen obrazovanja (neu, Obrazovanje) | `Osnovna škola` · `Srednja – 3 godine (KV)` · `Srednja – 4 godine` · `Viša/Fakultet` · `Kurs/obuka` |
 | Aktuelno (Radno iskustvo) | Checkbox |

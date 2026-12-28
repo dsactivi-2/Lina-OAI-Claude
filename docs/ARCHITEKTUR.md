@@ -4,7 +4,7 @@ title: Architektur und öffentliche Schnittstellen
 
 # Architektur und öffentliche Schnittstellen
 
-Stand: Code auf `main` (Commit `3555ea6`). Doku ergänzt 22.12.2026. Lina entscheidet nichts über Eignung; der Code hält Zustand, Freigaben und Schreibzugriffe.
+Stand: Code auf `main` (Commit `3555ea6`). Doku ergänzt 28.12.2026. Lina entscheidet nichts über Eignung; der Code hält Zustand, Freigaben und Schreibzugriffe.
 
 ## Einstieg
 
@@ -42,17 +42,29 @@ Nur Zustand im Speicher. Geschrieben wird einmal in `zavrsi_razgovor` bzw. beim 
 
 | Tool | Wirkung |
 |---|---|
-| `sacuvaj_podatak` | Eine Angabe, Werte aus `docs/feldwerte.md` / `werte.py`. Adresse → Nominatim-Check. Alter ≥ 45 in v3 → Gesprächsende. |
-| `dodaj_radno_mjesto` / `ispravi_radno_mjesto` | Station anlegen bzw. korrigieren. Nummern zählen **alle** Einträge (Airtable zuerst, dann neu). Bewerbungs-Einträge werden nicht überschrieben, sondern als `ISPRAVKA:…` notiert. |
-| `dodaj_skolu` / `ispravi_skolu` | analog, plus Schul-Check über Nominatim (`src/lina/mapa.py`) |
-| `provjeri_podatke` | Plausibilität L1–L10, jede Auffälligkeit einmal |
+| `sacuvaj_podatak` | Eine Angabe, Werte aus `docs/feldwerte.md` / `werte.py`. Adresse → Nominatim (`MAPA:adresa`). Alter ≥ Grenze in v3 → `KRAJ:`-Hinweis. |
+| `dodaj_radno_mjesto` / `ispravi_radno_mjesto` | Station anlegen bzw. korrigieren. Nummern zählen **alle** Einträge (Airtable zuerst, dann neu). Bewerbungs-Einträge werden nicht überschrieben, sondern als `ISPRAVKA:…` notiert. Rückgabe kann `PREKLAPANJE/LOGIKA` enthalten (`_logika_odmah`). |
+| `dodaj_skolu` / `ispravi_skolu` | analog, plus Schul-Check Nominatim (`MAPA:skola:N`) und `_logika_odmah` |
+| `provjeri_podatke` | Plausibilität L1–L10, jede Auffälligkeit einmal (dieselbe Menge `pitani_nalazi` wie `_logika_odmah` und `govor.py`) |
 | `zabiljezi_objasnjenje` | Antwort des Kandidaten zu einer Auffälligkeit |
-| `trenutno_vrijeme` | Datum/Wochentag/Uhr in `Europe/Sarajevo` |
-| `zakazi_povratni_poziv` | absoluter Termin, ISO, nicht in der Vergangenheit |
+| `trenutno_vrijeme` | Datum/Wochentag/Uhr über `stanje.sada()` |
+| `zakazi_povratni_poziv` | ISO, nicht `<= stanje.sada()` |
 | `predji_na_kraj` | Phasenwechsel, keine neuen Felder danach |
-| `zavrsi_razgovor` | `ishod` + `sazetak` + drei Fakten für den Status, dann `sacuvaj()` |
+| `zavrsi_razgovor` | `ishod` + `sazetak` + drei Status-Fakten, dann `sacuvaj()` |
 
-Zusätzlich `EndCallTool` (`end_call`) am Session-Objekt.
+Zusätzlich `EndCallTool` (`end_call`) am Session-Objekt: `end_instructions=None`, `ignore_on_enter=True`.
+
+`zavrsi_razgovor` nimmt drei Fakten, die `status_odluka.normalizuj` auf `da` / `ne` / `nepoznato` kürzt (`agent_lina._cinjenice`):
+
+| Argument | Default | Bedeutung |
+|---|---|---|
+| `zainteresiran` | `nepoznato` | nur was der Kandidat gesagt hat |
+| `negativan_komentar` | `nepoznato` | `da` nur bei klarem negativem Kommentar |
+| `iskustvo_u_poslu` | `nepoznato` | Erfahrung in der Position aus diesem Gespräch, nicht raten |
+
+Ohne `zavrsi_razgovor` bleiben die drei Felder `nepoznato`. Dann gilt in `odluka`: `javio_se` kann wahr sein (`djelimicno`), aber `zainteresiran != da` → **kein** Status-Patch. Pozivi/Dopune entstehen trotzdem. Dispatcher sieht dann oft noch `New Lead`.
+
+`sacuvaj()` ist idempotent (`stanje.sacuvano`, `sprema_u_toku`, `zapisane_tabele`). `spremi_na_kraju` im Shutdown überspringt, wenn schon gespeichert. Transkript kommt aus `session.history` als Zeilen `Kandidat: …` / `Lina: …` — `javio_se` sucht genau `"Kandidat:"`. Fehlt `sazetak`, nimmt der Shutdown die ersten 240 Zeichen des Transkripts.
 
 ## AMD (Anrufbeantworter)
 
@@ -90,7 +102,7 @@ Ohne diese Unterscheidung würde ein Dispatcher denselben Kandidaten erneut anru
 
 Status-Namen setzt der Code aus Fakten, nicht das Modell (`status_odluka.odluka`, aufgerufen in `airtable._status_einmal`):
 
-`javio_se` ist wahr, wenn `ishod` nicht `None`/`prekinuto` ist **oder** das Transkript `"Kandidat:"` enthält. AMD-Mailbox (`ishod=prekinuto`, oft ohne Kandidaten-Turn) zählt als nicht gemeldet.
+`javio_se` ist wahr, wenn `ishod` nicht `None`/`prekinuto` ist **oder** das Transkript `"Kandidat:"` enthält (`airtable._status_einmal`). AMD-Mailbox (`ishod=prekinuto`, oft ohne Kandidaten-Turn) zählt als nicht gemeldet. Ein Abbruch nach Teilangaben (`ishod_bez_kraja` → `djelimicno`) zählt als gemeldet, setzt den Status aber nur, wenn `zavrsi_razgovor` `zainteresiran=da` gemeldet hat.
 
 | Bedingung | Status |
 |---|---|
@@ -147,6 +159,16 @@ Constraints:
 
 Prompt-Änderung an der Gesprächsführung ändert diese Nachfragen nicht. Verhalten hier: zuerst `tests/test_govor.py`, dann `govor.py`.
 
+Dieselbe Menge `stanje.pitani_nalazi` teilen zwei weitere Pfade, **ohne** dass das Modell `provjeri_podatke` aufrufen muss:
+
+| Pfad | Wann | Schlüssel | Form |
+|---|---|---|---|
+| `govor.py` | nach jedem Kandidaten-Turn (`on_user_turn_completed`) | `GOVOR:preklop`, `GOVOR:skola`, `GOVOR:tvrdnja` | Developer-Nachricht: nächster Satz = Frage |
+| `_logika_odmah()` | Rückgabe von `dodaj_radno_mjesto` / `ispravi_radno_mjesto` / `dodaj_skolu` / `ispravi_skolu` | L1–L10-Schlüssel aus `provjeri()` | Tool-Text `PREKLAPANJE/LOGIKA [kljuc] … PITAJ ODMAH` |
+| `_mjesto_odmah()` | nach `sacuvaj_podatak(adresa)` bzw. Schule anlegen/korrigieren | `MAPA:adresa`, `MAPA:skola:N` | Tool-Text `PITAJ [kljuc] …` nur bei Nominatim-`False` (kein Treffer). `None` (Netz weg) → nicht nachfragen |
+
+`provjeri_podatke` ist der dritte, explizite Aufruf derselben L1–L10-Prüfung. Schon gesetzte Schlüssel kommen nicht noch einmal. Deshalb klingt Lina nach `dodaj_radno_mjesto` oft nach Überlappung, obwohl kein `provjeri_podatke` im Trace steht.
+
 ### `jezik.py`: Korrektur ohne Keyword-Biasing
 
 GPT-Live über Inference hat kein Keyword-Biasing, Bosnisch keine eigene Stimme. Deshalb hängt `src/agent.py` in v3 an `conversation_item_added` (nur `role=assistant`):
@@ -159,7 +181,16 @@ GPT-Live über Inference hat kein Keyword-Biasing, Bosnisch keine eigene Stimme.
 
 Der Listener ist immer registriert, kehrt in v2 aber sofort um (`not verzija.je_v3()`). Wortliste nicht im Prompt duplizieren; Quelle ist `jezik.py`. Tests: `tests/test_jezik.py`.
 
-Das Alter im Prompt (`kontekst.za_instrukcije`) nutzt `date.today()` auf dem Host, nicht `Europe/Sarajevo` / `Stanje.sada()`. `trenutno_vrijeme` und Rückrufe laufen über `zeit.sada()` (`LINA_NOW` oder echte Uhr). Simulationen pinnen meist `userdata.sada` → `Stanje.fiksno_vrijeme`, nicht die Env. Simulationen nutzen `FakeStore` und die feste Record-ID `recSIMULACIJA00001`.
+Zwei Uhren, absichtlich getrennt:
+
+| Wer | Uhr | Wirkung |
+|---|---|---|
+| Prompt `kontekst.za_instrukcije()` | `date.today()` auf dem **Host**, ohne TZ, ohne `LINA_NOW` | Alters-Hinweis im Prompt (45 in v3, 60 in v2). Zusätzlich: schon bekannte Schule, deren Name nicht nach Schule klingt (`_skola_ok`: `skol`/`gimnaz`/`fakultet`/`univerzitet`/`akademij`) → einmal nachfragen |
+| Tools / Speichern | `stanje.sada()` = `fiksno_vrijeme` oder `zeit.sada()` (`LINA_NOW` oder `Europe/Sarajevo`) | `dob_iznad_granice`, `provjeri`, Rückruf-Vergangenheit, Pozivi-Datum |
+
+Lokal um Mitternacht MEZ/MESZ oder mit `LINA_NOW` kann der Prompt „45+“ sagen, während das Tool noch unter der Grenze liegt — oder umgekehrt. Simulationen pinnen meist `userdata.sada` → `Stanje.fiksno_vrijeme`, nicht die Env. Simulationen nutzen `FakeStore` und die feste Record-ID `recSIMULACIJA00001`. AMD läuft nach `session.start` + `ctx.connect()` und kehrt in Simulationen sofort um.
+
+Langfuse (`src/lina/telemetrie.py`): nur wenn alle drei `LANGFUSE_*`-Keys gesetzt sind. `DialogProzessor` sitzt **vor** dem OTLP-`BatchSpanProcessor`; Shutdown flusht. Environment: `LINA_ENV` > `LIVEKIT_AGENT_DEPLOYMENT` > `production`, dann nur `[a-z0-9_-]`, max. 40 Zeichen; Werte, die mit `langfuse` beginnen, werden `production`. `langfuse.session.id` = Raumname, `langfuse.release` = Version aus `pyproject.toml`. Maskierung: `docs/TESTEN.md`.
 
 ## Dispatch / n8n
 

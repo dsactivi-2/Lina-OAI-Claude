@@ -58,16 +58,16 @@ Zweistufiger Outbound-Prozess:
 - `src/lina/kontekst.py`: „nur wenn leer“ inkl. Dopune · `plausibilitaet.py`: L1–L10 · `werte.py`: erlaubte Werte
 - `src/lina/agent_lina.py`: PozdravAgent, LinaAgent, KrajAgent
 - `src/lina/prompts_v2.py`: eingefrorener Produktions-Prompt · `prompts.py`: v3
-- `src/lina/airtable.py`: Lesen, Schreiben, einmal Status · `status_odluka.py`: Statusname aus Fakten
+- `src/lina/airtable.py`: Lesen, Schreiben, einmal Status · `status_odluka.py`: Statusname aus Fakten (`zavrsi_razgovor` muss `zainteresiran` setzen, sonst kein Patch)
 - `src/lina/r2.py`: optionales Transkript nach R2 · `dialog.py` / `telemetrie.py`: Langfuse
 - `src/lina/govor.py`: Pflichtfragen aus dem Gesagten · `jezik.py`: ijekavica-Korrektur (v3, max. 2 Hinweise, Listener in `agent.py`) · `mapa.py`: Nominatim BA · `datumi.py`: Datumsparser für Stationen und Alter
 - `src/lina/simulacija.py`: Szenarien-Daten und Endzustands-Prüfung
 
 ## Projektdokumente
-- `docs/ARCHITEKTUR.md`: Phasen, Tools, Schreibpfad, AMD, Dispatch, `govor.py`
+- `docs/ARCHITEKTUR.md`: Phasen, Tools, Pflichtfrage-Pfade, Status-Fakten, zwei Uhren
 - `docs/PROMPTS.md`: v2/v3, Wissen, Frontmatter-Fallstrick
 - `docs/BETRIEB.md`: Setup, Umgebungsvariablen, Dispatch-Vertrag, CI, Fallstricke
-- `docs/TESTEN.md`: Tests, Debugger, Console, Simulationen, CI vs. lokal
+- `docs/TESTEN.md`: Tests, Debugger, Console, Simulationen, Langfuse, CI vs. lokal
 - `docs/DEPLOY.md`: Staging/Production, Secrets, Rollback
 - `docs/knowledge/znanje-lina.md` (v3) / `znanje-lina-v2.md` (v2): Wissen, das Lina sagen darf
 - `docs/knowledge/jobstep.md`: nur v3, nur auf Nachfrage · `job-angebot.md`: Entwurf, nicht geladen

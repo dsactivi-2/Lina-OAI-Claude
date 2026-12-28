@@ -60,15 +60,24 @@ Mit gesetzten `LANGFUSE_*`-Variablen erscheint pro Gespräch ein Trace (Session 
 Metadaten `lina.record_id`, Environment `production` / `staging` / `lokal`).
 Entscheidung (05.11.2026): **alles inkl. Gesprächsinhalte** (`LANGFUSE_INHALTE=1`).
 
-Was Langfuse bekommt (`src/lina/dialog.py`):
+Was Langfuse bekommt (`src/lina/dialog.py` + `src/lina/telemetrie.py`):
 - **agent_turn**: Input = Kandidatenaussage(n) seit dem letzten Turn + Linas vorherige Frage,
   Output = Linas Antwort + `unterbrochen`.
 - **agent_session** (Wurzel): Output = ganzer Dialog in Reihenfolge (`rolle` kandidat/lina,
   `role` user/assistant, Text, Zeit, unterbrochen) + Ergebnis (`ishod`, `sazetak`).
   Auch als `langfuse.trace.output` für ältere Trace-Evaluatoren.
-- Telefonnummern (Ziffern) und Secrets sind maskiert. Gesprochene Zahlwörter nicht.
+- Session-Input: `record_id`, `umgebung`, `anzahl_fehlender_angaben`. `langfuse.session.id` =
+  LiveKit-Raumname. `langfuse.release` / `lina.version` = `pyproject.toml`.
+- Der Dialog-Prozessor sitzt **vor** dem OTLP-Export und flusht im Shutdown. Endpoint:
+  `{LANGFUSE_BASE_URL}/api/public/otel/v1/traces`.
+- Telefonnummern (Ziffern, `+`/`00`/führende `0`, mind. 8 Ziffern) und Secrets (`sk-lf-`,
+  `pk-lf-`, `sk-`, Airtable `pat…`, Bearer/Basic) sind maskiert. **Nicht** maskiert:
+  Datumsangaben (`05.11.2026`), Jahresbereiche (`2018-2021`), gesprochene Zahlwörter
+  (`nula šest tri…`). Upsert nach `item_id`, leere Transkripte zählen nicht.
 - `LANGFUSE_INHALTE=1` allein reicht nicht: Wenn LiveKit `redaction_enabled(attributes)` wahr
   ist (oder die API fehlt), schreibt der Prozessor **keine** Inhalte (`_on_end` kehrt sofort um).
+- `.env.example` setzt `LANGFUSE_INHALTE=0`. Produktion läuft laut Entscheidung 05.11.2026
+  mit `1` (Cloud-Secret). Lokal nicht kopieren, wenn ihr keine Personendaten in der Trace wollt.
 
 Prüfen nach einem Testanruf: Langfuse → Traces → Environment filtern → Trace öffnen →
 `agent_session` Output (ganzer Dialog) und einzelne `agent_turn` (Input/Output).
@@ -107,6 +116,9 @@ Backend die letzten Tools geschrieben hat.
 `expected_state`-Keys in `razlike()`: `sacuvano`, `nije_sacuvano`, `broj_novih_radnih_mjesta`,
 `broj_novih_skola`, `povratni_poziv`, `ishod`, plus `bez_napomena_provjere` (keine
 Plausibilitäts-Notizen) und `napomena_provjere` (Prefix-Match auf den Schlüssel).
+Status-Fakten (`zainteresiran` …) prüft `razlike()` **nicht**. Ein Szenario, das mit
+Auflegen ohne `zavrsi_razgovor` endet, kann `ishod=djelimicno` haben und trotzdem keinen
+`Status kandidata`-Patch erzeugen (`docs/ARCHITEKTUR.md`).
 
 CI (`.github/workflows/simulations.yml`) startet nur manuell und nur die ersten zwei Dateien.
 
